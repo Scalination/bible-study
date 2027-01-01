@@ -16,8 +16,8 @@ async function api(path){if(cache.has(path))return cache.get(path);const p=(asyn
 function clean(v){if(typeof v==='string')return v;if(Array.isArray(v))return v.map(clean).join('');if(v&&typeof v==='object'){if(typeof v.text==='string')return v.text;if(typeof v.content==='string'||Array.isArray(v.content))return clean(v.content);if(v.lineBreak===true)return '\n'}return ''}
 function chapterVerses(data){return (data?.chapter?.content||[]).filter(v=>v.type==='verse').map(v=>({number:Number(v.number),text:typeof v.text==='string'?v.text:clean(v.content)})).filter(v=>v.text)}
 let current=parseRef('John 1:1-5'),selected=1,chapterData=null,loadID=0,researchID=0;
-const pageNames=['passage','search','teaching','questions','doctrine','sources','studio','saved'];
-function navigate(page){if(!pageNames.includes(page))page='passage';for(const n of pageNames)$(n).hidden=n!==page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='studio')renderNotes();location.hash=page;window.scrollTo(0,0)}
+const pageNames=['bible','passage','search','teaching','questions','doctrine','sources','studio','saved'];
+function navigate(page){if(!pageNames.includes(page))page='passage';for(const n of pageNames)$(n).hidden=n!==page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='studio')renderNotes();if(page==='bible')showBooks();location.hash=page;window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
 window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(pageNames.includes(p))navigate(p)});
@@ -29,6 +29,7 @@ $('prev').addEventListener('click',()=>chapterMove(-1));$('next').addEventListen
 $('translation').addEventListener('change',loadPassage);$('compare').addEventListener('change',loadPassage);
 const FALLBACK={JHN:{1:{1:'In the beginning was the Word, and the Word was with God, and the Word was God.',2:'The same was in the beginning with God.',3:'All things were made by him; and without him was not any thing made that was made.',4:'In him was life; and the life was the light of men.',5:'And the light shineth in darkness; and the darkness comprehended it not.'},3:{16:'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.'}},JOL:{2:{1:'Blow ye the trumpet in Zion, and sound an alarm in my holy mountain: let all the inhabitants of the land tremble: for the day of the LORD cometh, for it is nigh at hand;',2:'A day of darkness and of gloominess, a day of clouds and of thick darkness, as the morning spread upon the mountains: a great people and a strong; there hath not been ever the like, neither shall be any more after it, even to the years of many generations.'}}};
 async function loadPassage(){
+ syncBible();
  const token=++loadID;researchID++;const r={...current},translation=$('translation').value,compare=$('compare').value;
  $('passage-title').textContent=books[r.id].name+' '+r.chapter;$('passage-status').textContent='Loading Scripture…';$('verse-list').replaceChildren();$('scripture-credit').replaceChildren();$('external-passage').href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(refText(r))+'&version=KJV';$('prev').disabled=r.id==='GEN'&&r.chapter===1;$('next').disabled=r.id==='REV'&&r.chapter===22;
  clearResearch();renderPassageViews();
@@ -92,6 +93,38 @@ $('note-form').addEventListener('submit',e=>{e.preventDefault();const ref=$('not
 
 $('export').addEventListener('click',()=>{const text=notes.map(n=>'# '+n.ref+'\n'+n.date+'\n\n'+n.body).join('\n\n---\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/markdown'})),a=document.createElement('a');a.href=url;a.download='threshold-notebook.md';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 renderMedia();renderQuestions();renderDoctrine();renderSources();renderNotes();
+function showBooks(){
+ $('book-index').hidden=false;$('chapter-index').hidden=true;
+ const q=normalize($('book-find').value),holder=$('book-groups');holder.replaceChildren();
+ for(const [title,rows] of [['Old Testament',bookRows.slice(0,39)],['New Testament',bookRows.slice(39)]]){
+ const group=el('div',null,'books-grid');
+ for(const [id,name,max] of rows){
+ if(q&&!normalize(name).includes(q)&&aliases.get(q)!==id)continue;
+ const b=button(name,()=>showChapters(id),'volume');b.append(el('small',max+' '+(max===1?'chapter':'chapters')));group.append(b)}
+ if(group.childElementCount)holder.append(el('h2',title),group)
+ }
+ if(!holder.children.length)holder.append(el('p','No book found. Try a shorter name.'))
+}
+function showChapters(id){
+ const {name,max}=books[id];$('book-index').hidden=true;$('chapter-index').hidden=false;$('chosen-book').textContent=name;
+ const grid=$('chapter-grid');grid.replaceChildren();
+ for(let i=1;i<=max;i++){const b=button(String(i),()=>readReference(name+' '+i),'volume');b.setAttribute('aria-label',name+' '+i);if(current.id===id&&current.chapter===i)b.setAttribute('aria-current','true');grid.append(b)}
+ window.scrollTo(0,0);$('chosen-book').focus({preventScroll:true})
+}
+function syncBible(){
+ const {name,max}=books[current.id];$('read-book').value=current.id;
+ $('read-chapter').replaceChildren(...Array.from({length:max},(_,i)=>new Option(i+1,i+1)));$('read-chapter').value=current.chapter;
+ $('resume-reading').textContent='Read '+name+' '+current.chapter+' →';
+ $('back-ch').disabled=current.id==='GEN'&&current.chapter===1;$('forward-ch').disabled=current.id==='REV'&&current.chapter===22
+}
+for(const [id,name] of bookRows)$('read-book').add(new Option(name,id));
+$('read-book').onchange=()=>readReference(books[$('read-book').value].name+' 1');
+$('read-chapter').onchange=()=>readReference(books[current.id].name+' '+$('read-chapter').value);
+$('book-find').oninput=showBooks;
+$('browse-all').onclick=()=>{$('book-find').value='';navigate('bible')};
+$('all-books').onclick=()=>{$('book-find').value='';showBooks();window.scrollTo(0,0)};
+$('resume-reading').onclick=()=>navigate('passage');
+$('back-ch').onclick=()=>chapterMove(-1);$('forward-ch').onclick=()=>chapterMove(1);
 const initial=new URLSearchParams(location.search).get('ref');if(initial&&parseRef(initial)){current=parseRef(initial);selected=current.start||1;$('reference').value=refText(current)}const requested=location.hash.slice(1);if(pageNames.includes(requested)&&requested!=='passage')navigate(requested);loadPassage();
 
 let concordanceMatches=[],concordanceShown=0,searchID=0;
