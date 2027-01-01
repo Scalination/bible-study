@@ -53,7 +53,7 @@ function account(next){
  box('Your study space',mode,E('p','Local profiles stay on this device. Keep a backup and remember your password. There is no password recovery.'),name,pass,error,bar(B('Sign in',()=>login(false),'primary'),B('Create profile',()=>login(true))),restore);pass.onkeydown=e=>{if(e.key==='Enter')login(false)}
 }
 $('account').onclick=()=>account();
-function draw(){ $('account').textContent=session?session.name+' · Account':dirty?'Guest · Save profile':'Sign in';studio();shelf();memoryHome();readState();dashboard() }
+function draw(){ $('account').textContent=session?session.name+' · Account':dirty?'Guest · Save profile':'Sign in';studio();shelf();memoryHome();readState();dashboard();guitar() }
 function changed(){draw();save()}
 function saveResource(item){
  let list=select(data.folders,data.folders.indexOf(folder),()=>{}),input=field('Or create a category');
@@ -548,7 +548,7 @@ function dashboard(){
   navigate('memory');if(ready.length)practice(ready,0,2)
  },'primary');
  hero.append(lead,start);
- root.append(hero,grid,bar(B('Explore lessons',()=>navigate('teaching')),B('Find study resources',()=>navigate('sources'))));
+ root.append(hero,grid,bar(B('Guitar tabs · '+(data.guitar?.saved.length||0)+' saved',()=>navigate('guitar')),B('Explore lessons',()=>navigate('teaching')),B('Find study resources',()=>navigate('sources'))));
  function panel(icon,label,action,fn){
   const section=E('article',null,'dash-panel'),h=E('h2',label);h.prepend(glyph(icon));section.append(h);
   if(action)section.append(B(action,fn,'dash-action'));
@@ -605,6 +605,164 @@ function dashboard(){
 }
 window.showDashboard=dashboard;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dashboard()});
+
+// Guitar library. The only network reads are public issues. Writing requires
+// the visitor to confirm a public post in GitHub's own interface.
+const guitarRepo='Scalination/bible-study',issueBase='https://github.com/'+guitarRepo+'/issues';
+const levels=['Beginner','Intermediate','Advanced'],tunings=['Standard','Drop D','DADGAD','Open G','Half step down'];
+const originalTabs=[
+ {id:'still-water',title:'Still Water · picking exercise',level:'Beginner',tuning:'Standard',capo:0,tab:`e|--------0-------|--------3-------|
+B|----1-------1---|----0-------0---|
+G|--0---0---0---0-|--0---0---0---0-|
+D|----------------|----------------|
+A|3---------------|----------------|
+E|----------------|3---------------|`},
+ {id:'daybreak',title:'Daybreak · alternating bass',level:'Intermediate',tuning:'Drop D',capo:2,tab:`e|------2---------|----0-------0---|
+B|--3-------3---2-|--------3-------|
+G|----2-------2---|--0-------0---0-|
+D|--------0-------|------2---------|
+A|----------------|0---------------|
+D|0---------------|----------------|`}
+];
+const privateTabs=()=>data.guitar??={drafts:[],stars:{},saved:[]};
+let community=[],votes=new Map(),fetched=false,fetching=false,tabStatus='',guitarOwner,tabView='Library',tabQuery='',tabLevel='',tabSort=false;
+function tabValid(x){
+ return typeof x?.title==='string'&&x.title.trim().length>0&&x.title.length<=85&&!/[<>\r\n\u0000-\u001f]/.test(x.title)&&
+ levels.includes(x.level)&&tunings.includes(x.tuning)&&Number.isInteger(x.capo)&&x.capo>=0&&x.capo<=12&&
+ typeof x.tab==='string'&&x.tab.length<=12000&&/\d/.test(x.tab)&&x.tab.split('\n').filter(l=>l.includes('|')).length>=6&&!/[\u0000-\u0008\u000b-\u001f]/.test(x.tab)
+}
+function parseGuitarIssues(records){
+ const tabs=[],ratings=new Map();
+ for(const issue of records){
+  if(issue.state!=='open'||issue.pull_request||!issue.user?.id||issue.user.type!=='User'||issue.labels?.some(l=>['spam','invalid','duplicate'].includes(l.name)))continue;
+  const body=(issue.body||'').replace(/\r/g,'').trim();
+  const rating=body.match(/^Threshold rating v1 · (still-water|daybreak|post-[1-9]\d*) · ([1-5])$/);
+  if(rating&&issue.title.startsWith('[Tab rating]')){
+   const [,key,n]=rating;
+   if(!ratings.has(key))ratings.set(key,new Map());
+   const byUser=ratings.get(key),old=byUser.get(issue.user.id);
+   if(!old||old.issue<issue.number)byUser.set(issue.user.id,{issue:issue.number,n:+n});
+  }else if(issue.title.startsWith('[Guitar tab] ')){
+   const match=body.match(/^Threshold tab v1 · (Beginner|Intermediate|Advanced) · ([^\n·]+) · Capo (\d+)\n\n```text\n([\s\S]+)\n```\n\nI have permission to share this tab\.$/);
+   if(!match)continue;
+   const item={id:'post-'+issue.number,title:issue.title.slice(13),level:match[1],tuning:match[2],capo:+match[3],tab:match[4],author:issue.user.login,issue:issue.number};
+   if(tabValid(item))tabs.push(item)
+  }
+ }
+ return {tabs,ratings}
+}
+async function refreshGuitar(){
+ if(fetching)return;
+ fetching=true;tabStatus='Loading public tabs and ratings…';guitar();
+ try{
+  const records=[];let partial=false;
+  for(let page=1;page<=10;page++){
+   const response=await fetch('https://api.github.com/repos/'+guitarRepo+'/issues?state=open&per_page=100&page='+page,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw Error();
+   const batch=await response.json();records.push(...batch);
+   partial=batch.length===100;if(!partial)break
+  }
+  const parsed=parseGuitarIssues(records);community=parsed.tabs;votes=parsed.ratings;fetched=true;
+  tabStatus=partial?'Showing the newest 1,000 open posts.':'Community updated · '+community.length+' shared tabs'
+ }catch{tabStatus='Community unavailable. Local tabs still work. Refresh later.'}
+ finally{fetching=false;if(!$('guitar').hidden)guitar()}
+}
+function shareGuitar(title,body,isTab){
+ const url=new URL(issueBase+'/new');url.searchParams.set('title',title);url.searchParams.set('body',body);
+ const rights=E('input');rights.type='checkbox';
+ const confirm=E('label');confirm.append(rights,' I created this tab or have permission to publish it.');
+ const long=url.href.length>6500;
+ if(long)url.searchParams.delete('body');
+ const next=link('Review public post on GitHub ↗',url.href,'secondary');
+ const preview=E('textarea');preview.value=body;preview.readOnly=true;preview.ariaLabel='Public post preview';preview.rows=isTab?9:2;
+ const wrap=E('div',null,'guitar-public');
+ wrap.append(E('p','GitHub sign-in required. Your GitHub username and this post will be public. Keep the title prefix and formatting intact. Submit on GitHub, then return and refresh the community list.'),E('strong',title),preview);
+ if(isTab){
+  next.hidden=true;wrap.append(confirm);
+  rights.onchange=()=>next.hidden=!rights.checked
+ }
+ if(long){
+  wrap.append(E('p','This tab is long. Copy this preview and paste it into the GitHub description.'),B('Select description',()=>{preview.focus();preview.select()}))
+ }
+ wrap.append(next);box(isTab?'Share a tab publicly':'Share your rating publicly',wrap)
+}
+function shareDraft(x){
+ return shareGuitar('[Guitar tab] '+x.title,'Threshold tab v1 · '+x.level+' · '+x.tuning+' · Capo '+x.capo+'\n\n```text\n'+x.tab+'\n```\n\nI have permission to share this tab.',true)
+}
+function editTab(draft){
+ const title=field('Tab title',draft?.title||''),notes=E('textarea'),level=select(levels,Math.max(0,levels.indexOf(draft?.level)),()=>{}),tuning=select(tunings,Math.max(0,tunings.indexOf(draft?.tuning)),()=>{}),capo=field('Capo',draft?.capo??0);
+ title.maxLength=85;capo.type='number';capo.min=0;capo.max=12;
+ notes.value=draft?.tab||'';notes.maxLength=12000;notes.wrap='off';notes.rows=9;notes.spellcheck=false;notes.placeholder='Paste or type six lines of tablature…';
+ const panel=E('div',null,'guitar-editor'),msg=E('p'),preview=E('pre');msg.role='status';
+ function label(name,node){let l=E('label',name);l.append(node);return l}
+ function update(){preview.textContent=notes.value;preview.hidden=!notes.value}
+ notes.oninput=update;update();
+ panel.append(label('Title',title),bar(label('Level',level),label('Tuning',tuning),label('Capo',capo)),label('Guitar tab',notes),
+ B('＋ Six strings',()=>{
+  const strings=['eBGDAE','eBGDAD','DAGDAD','DBGDGD','eBGDAE'][tuning.selectedIndex];
+  notes.value+=(notes.value?'\n\n':'')+[...strings].map(s=>s+'|----------------|----------------|').join('\n');update();notes.focus()
+ }),E('small',' Use numbers for frets, 0 for open strings and x for muted strings.'),preview,msg,
+ B('Save private draft',()=>{
+  const x={id:draft?.id||uid(),title:title.value.trim(),level:levels[level.selectedIndex],tuning:tunings[tuning.selectedIndex],capo:Number(capo.value),tab:notes.value.trimEnd()};
+  if(!tabValid(x)){msg.textContent='Include a title, capo from 0 to 12 and at least six string lines containing | with a fret number somewhere in the tab.';return}
+  if(draft)Object.assign(draft,x);else privateTabs().drafts.unshift(x);
+  save();pop.close();tabView='Drafts';tabQuery=tabLevel='';guitar()
+ },'primary'));
+ box('Private guitar draft',panel)
+}
+function tabStats(x){
+ const v=[...(votes.get(x.id)?.values()||[])];
+ return {count:v.length,mean:v.length?v.reduce((sum,t)=>sum+t.n,0)/v.length:0}
+}
+function guitarCard(x,draft){
+ const store=privateTabs(),item=E('article',null,'tab-sheet'),stats=tabStats(x),saved=store.saved.includes(x.id);
+ item.append(E('small',x.level+' · '+x.tuning+' · Capo '+x.capo,'eyebrow'),E('h2',x.title),E('small',draft?'Private draft':x.author?'Community · @'+x.author+' · Unverified':'Original practice study'));
+ const pre=E('pre',x.tab);pre.tabIndex=0;pre.ariaLabel='Guitar tablature';item.append(pre);
+ const tools=bar();
+ if(draft){
+  tools.append(B('Edit',()=>editTab(x)),B('Submit tab ↗',()=>shareDraft(x),'primary'),B('Remove',()=>box('Remove private draft?',E('p',x.title),act('Remove draft',()=>{store.drafts.splice(store.drafts.indexOf(x),1);save();guitar()}),act('Cancel',()=>{}))))
+ }else{
+  const rate=E('div',null,'tab-stars'),display=E('small'),share=B('Share rating ↗',()=>shareGuitar('[Tab rating] '+x.title,'Threshold rating v1 · '+x.id+' · '+store.stars[x.id],false));
+  function stars(){
+   const n=store.stars[x.id]||0;rate.replaceChildren();share.hidden=!n;
+   for(let i=1;i<=5;i++){
+    const b=B(i<=n?'★':'☆',()=>{store.stars[x.id]=i;save();stars()},'tab-star');
+    b.ariaLabel='Rate '+x.title+' '+i+' of 5';b.setAttribute('aria-pressed',String(i===n));rate.append(b)
+   }
+   display.textContent='My rating · '+(n?n+'/5':'Choose stars')+'   ·   Community · '+(stats.count?stats.mean.toFixed(1)+'/5 ('+stats.count+')':fetched?'Unrated':'Not loaded')
+  }
+  stars();item.append(display,rate);tools.append(share,B(saved?'✓ Saved':'☆ Save tab',()=>{if(saved)store.saved=store.saved.filter(id=>id!==x.id);else store.saved.push(x.id);save();guitar()}));
+  if(x.issue)tools.append(link('View or report ↗',issueBase+'/'+x.issue))
+ }
+ item.append(tools);return item
+}
+function guitar(){
+ const root=$('guitar');if(root.hidden){root.replaceChildren();return}
+ if(guitarOwner!==data){guitarOwner=data;tabView='Library';tabQuery=tabLevel='';tabSort=false}
+ const store=privateTabs(),top=E('div',null,'dash-intro'),nav=bar(),list=E('div',null,'tab-list');
+ top.append(E('h1','Guitar tabs'),B('＋ Write a tab',()=>editTab(),'primary'));
+ for(let name of ['Library','Saved','Drafts'])nav.append(B(name,()=>{tabView=name;tabQuery=tabLevel='';guitar()},name===tabView?'primary':'secondary'));
+ const search=field('Search tabs or contributors',tabQuery),difficulty=select(['All levels',...levels],levels.indexOf(tabLevel)+1,i=>{tabLevel=levels[i-1]||'';render()});
+ difficulty.ariaLabel='Difficulty';search.oninput=()=>{tabQuery=search.value;render()};
+ const refresh=B(fetched?'Refresh community':'Load community',refreshGuitar);refresh.disabled=fetching;
+ const sort=select(['Newest first','Highest rated'],+tabSort,i=>{tabSort=!!i;render()});sort.ariaLabel='Sort tabs';
+ root.replaceChildren(E('p','WORSHIP & PRACTICE','eyebrow'),top,E('p','Write a six-string tab, save it privately, then choose whether to submit it. Stars stay private until shared on GitHub.'),nav);
+ if(!session)root.append(E('small','Guest drafts and stars are temporary. Create a profile before leaving.'));
+ if(tabView!=='Drafts')root.append(bar(refresh,E('small',tabStatus||'Community submissions are public and unreviewed.')));
+ root.append(bar(search,difficulty,...(tabView==='Drafts'?[]:[sort])),list);
+ function render(){
+  const draft=tabView==='Drafts';
+  let rows=(draft?store.drafts:[...community,...originalTabs]).filter(x=>(tabView!=='Saved'||store.saved.includes(x.id))&&(!tabLevel||x.level===tabLevel)&&(x.title+' '+(x.author||'')).toLowerCase().includes(tabQuery.trim().toLowerCase()));
+  if(!draft&&tabSort)rows.sort((a,b)=>tabStats(b).mean-tabStats(a).mean);
+  list.replaceChildren();
+  if(!rows.length)list.append(E('p',tabQuery||tabLevel?'No matches. Try clearing the filters.':draft?'No drafts yet. Choose “Write a tab” to start.':'Save a tab from the library or load community tabs.'));
+  let shown=0;
+  function more(){for(const x of rows.slice(shown,shown+8))list.append(guitarCard(x,draft));shown+=8;if(shown<rows.length)list.append(B('More tabs',e=>{e.currentTarget.remove();more()}))}
+  more()
+ }
+ render()
+}
+window.showGuitar=guitar;
 
 window.rememberReading=rememberReading;
 if($('verse-list').querySelector('.verserow')&&!$('scripture-credit').textContent.includes('fallback'))loadedRef={ref:refText(current),version:$('translation').value};

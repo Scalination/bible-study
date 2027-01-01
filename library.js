@@ -16,8 +16,8 @@ async function api(path){if(cache.has(path))return cache.get(path);const p=(asyn
 function clean(v){if(typeof v==='string')return v;if(Array.isArray(v))return v.map(clean).join('');if(v&&typeof v==='object'){if(typeof v.text==='string')return v.text;if(typeof v.content==='string'||Array.isArray(v.content))return clean(v.content);if(v.lineBreak===true)return '\n'}return ''}
 function chapterVerses(data){return (data?.chapter?.content||[]).filter(v=>v.type==='verse').map(v=>({number:Number(v.number),text:typeof v.text==='string'?v.text:clean(v.content)})).filter(v=>v.text)}
 let current=parseRef('John 1:1-5'),selected=1,chapterData=null,loadID=0,researchID=0;
-const pageNames=['bible','passage','search','teaching','questions','doctrine','sources','studio','saved','memory','dashboard'];
-function navigate(page){if(!pageNames.includes(page))page='passage';for(const n of pageNames)$(n).hidden=n!==page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='studio'){renderNotes();if($('insert-layout'))$('insert-layout').value=readingStyle;}if(page==='sources')renderSources();if(page==='dashboard')window.showDashboard?.();if(page==='passage')window.rememberReading?.();if(page==='memory')window.refreshMemory?.();if(page==='bible')showBooks();location.hash=page;window.scrollTo(0,0)}
+const pageNames=['bible','passage','search','teaching','questions','doctrine','sources','studio','saved','memory','dashboard','guitar'];
+function navigate(page){if(!pageNames.includes(page))page='passage';for(const n of pageNames)$(n).hidden=n!==page;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='studio'){renderNotes();if($('insert-layout'))$('insert-layout').value=readingStyle;}if(page==='sources')renderSources();if(page==='guitar')window.showGuitar?.();if(page==='dashboard')window.showDashboard?.();if(page==='passage')window.rememberReading?.();if(page==='memory')window.refreshMemory?.();if(page==='bible')showBooks();location.hash=page;window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
 window.addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(pageNames.includes(p)&&$(p).hidden)navigate(p)});
@@ -104,7 +104,7 @@ search:'M17 10A7 7 0 1 1 3 10A7 7 0 0 1 17 10M15 15L21 21',
 play:'M5 3L21 12L5 21Z',question:'M21 11Q21 3 12 3T3 11Q3 16 6 18L5 22L11 19Q21 19 21 11M10 9C10 6 15 6 14 9L12 12M12 15V15.2',
 doctrine:'M12 3V21M6 21H18M3 6H21M6 6L2 14Q6 18 10 14ZM18 6L14 14Q18 18 22 14Z',
 library:'M3 4H7V20H3ZM8 4H12V20H8ZM14 5L18 4L22 19L18 20Z',
-note:'M12 4H4V21H20V12M9 16L10 12L19 3L22 6L13 15Z',dashboard:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',memory:'M3 6H17V21H3ZM7 3H21V17M6 13L9 16L14 10',bookmark:'M5 3H19V21L12 16L5 21Z',
+note:'M12 4H4V21H20V12M9 16L10 12L19 3L22 6L13 15Z',guitar:'M14 7L19 2L22 5L17 10M15 9C11 6 9 8 8 11C4 11 1 15 4 19C8 24 13 21 13 17C17 16 18 13 15 9ZM9 14A1.5 1.5 0 1 0 12 14A1.5 1.5 0 1 0 9 14M12 13L20 5',dashboard:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',memory:'M3 6H17V21H3ZM7 3H21V17M6 13L9 16L14 10',bookmark:'M5 3H19V21L12 16L5 21Z',
 comment:'M3 4H21V17H11L6 21V17H3ZM7 9H17M7 12H14',
 school:'M2 9L12 4L22 9L12 14ZM6 12V17Q12 21 18 17V12M22 9V17',
 shield:'M12 2L21 6V12Q20 18 12 22Q4 18 3 12V6ZM8 12L11 15L16 9',
@@ -276,7 +276,7 @@ function theme(dark){document.documentElement.classList.toggle('night',dark);$('
 let preference;try{preference=localStorage.getItem('threshold-theme')}catch{}
 theme(preference?preference==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
 $('theme').onclick=()=>{const dark=!document.documentElement.classList.contains('night');theme(dark);try{localStorage.setItem('threshold-theme',dark?'dark':'light')}catch{}};
-document.querySelectorAll('#nav [data-page]').forEach((b,i)=>{b.prepend(glyph(['book','reader','search','play','question','doctrine','library','note','bookmark','memory','dashboard'][i]));b.addEventListener('click',()=>expandNav(false))});expandNav(false);
+document.querySelectorAll('#nav [data-page]').forEach((b,i)=>{b.prepend(glyph(['book','reader','search','play','question','doctrine','library','note','bookmark','memory','dashboard','guitar'][i]));b.addEventListener('click',()=>expandNav(false))});expandNav(false);
 document.querySelectorAll('#research-tabs button').forEach((b,i)=>b.prepend(glyph(['comment','book','library','doctrine'][i])));
 const initial=new URLSearchParams(location.search).get('ref');if(initial&&parseRef(initial)){current=parseRef(initial);selected=current.start||1;$('reference').value=refText(current)}const requested=location.hash.slice(1);if(pageNames.includes(requested)&&requested!=='passage')navigate(requested);else if(!initial&&!requested)navigate('bible');loadPassage();
 
