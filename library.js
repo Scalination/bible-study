@@ -39,7 +39,7 @@ async function loadPassage(){
   if(token!==loadID)return;
   chapterData=verses;let parallel=null,compareError=false;
   if(compare&&compare!==translation){try{parallel=new Map(chapterVerses(await api(compare+'/'+r.id+'/'+r.chapter+'.simple.json')).map(v=>[v.number,v.text]))}catch{compareError=true}}
-  if(token!==loadID)return;renderVerses(verses,parallel,r);
+  if(token!==loadID)return;renderVerses(verses,parallel,r);structure(r,translation,token);
   $('scripture-credit').append(el('span',(primary.translation?.englishName||primary.translation?.name||translation)+' · Public-domain text via Free Use Bible API.'));
   if(parallel)$('scripture-credit').append(el('span',' Parallel: '+$('compare').selectedOptions[0].textContent+'.'));
   $('passage-status').textContent=compareError?'Primary loaded; comparison temporarily unavailable.':(r.start?'Requested verses highlighted; full chapter displayed.':'Full chapter loaded.');
@@ -55,6 +55,39 @@ function setStyle(mode){
 }
 for(let b of $('reading-style').children)b.onclick=()=>setStyle(b.dataset.style);
 setStyle(readingStyle);
+const typeMenu=$('reading-font'),sizeMenu=$('reading-size'),leading=$('leading');
+for(let name of ['Georgia','Times New Roman','Palatino Linotype','Arial','Verdana','Trebuchet MS','System UI'])typeMenu.add(new Option(name,name));
+for(let n=12;n<=40;n++)sizeMenu.add(new Option(n+' px',String(n)));
+function typography(reset=false){
+ if(reset){typeMenu.value='Georgia';sizeMenu.value='20';leading.value='1.75'}
+ const style=$('verse-list').style;
+ style.setProperty('--text-face',typeMenu.value==='System UI'?'system-ui':typeMenu.value+', Georgia, serif');
+ style.setProperty('--text-size',sizeMenu.value+'px');style.setProperty('--leading',leading.value);
+ try{localStorage.setItem('threshold-reading',JSON.stringify([typeMenu.value,sizeMenu.value,leading.value]))}catch{}
+}
+let settings=[];try{settings=JSON.parse(localStorage.getItem('threshold-reading'))||[]}catch{}
+;[typeMenu,sizeMenu,leading].forEach((n,i)=>{n.value=settings[i]||['Georgia','20','1.75'][i];if(!n.value)n.value=['Georgia','20','1.75'][i];n.onchange=()=>typography()});
+$('reset-type').onclick=()=>typography(true);typography();
+async function structure(r,translation,token){
+ let entries=[];
+ try{entries=(await api(translation+'/'+r.id+'/'+r.chapter+'.json')).chapter.content}catch{}
+ if(token!==loadID)return;
+ let titles=[],gap=false,seen=0;
+ const rows=new Map([...$('verse-list').querySelectorAll('.verserow')].map(n=>[+n.dataset.verse,n]));
+ for(const item of entries){
+ if(item.type==='heading'||item.type==='hebrew_subtitle'){const h=clean(item.content||item.text).trim();if(h)titles.push(h)}
+ if(item.type==='line_break')gap=true;
+ if(item.type!=='verse')continue;
+ let row=rows.get(+item.number);if(!row)continue;
+ if(titles.length){row.before(el('h3',titles.join(' · '),'section-title'));seen=0}
+ else if(gap&&seen){row.before(el('div',null,'para-break'));seen=0}
+ titles=[];gap=false;seen++;
+ }
+ let run=0;for(let row of rows.values()){
+ let prev=row.previousElementSibling;if(prev&&!prev.classList.contains('verserow'))run=0;
+ if(run>=6&&/[.!?…][”’"']?$/.test(prev?.querySelector('div span')?.textContent.trim()||'')){row.before(el('div',null,'para-break'));run=0}run++
+ }
+}
 function renderVerses(verses,parallel,r){$('verse-list').classList.toggle('paired',!!parallel);$('verse-list').replaceChildren();for(const v of verses){const row=el('div',null,'verserow');row.dataset.verse=v.number;const btn=button(String(v.number),()=>{selected=v.number;current.start=v.number;current.end=v.number;$('reference').value=refText(current);updateSelection();renderPassageViews();researchID++;clearResearch();const active=document.querySelector('#research-tabs .active')?.dataset.panel;if(active==='commentary')readCommentary();else if(active==='words')readWords();else if(active==='refs')readRefs()},'verse-number');btn.setAttribute('aria-label','Study verse '+v.number);const t=el('div',null,parallel?'parallel':'');t.append(el('span',v.text));if(parallel)t.append(el('span',parallel.get(v.number)||'—'));row.tabIndex=0;row.setAttribute('aria-label','Verse '+v.number);row.onclick=e=>{if(readingStyle!=='study'&&!e.target.closest('button')&&getSelection().isCollapsed)window.verseMenu(row)};row.onkeydown=e=>{if(e.target===row&&e.key==='Enter')window.verseMenu(row)};row.append(btn,t,button('•••',e=>window.verseMenu(row,e),'more'));$('verse-list').append(row,' ')}}
 function updateSelection(){versionLinks();$('selected-verse').textContent='Research focus: '+books[current.id].name+' '+current.chapter+':'+selected;document.querySelectorAll('.verserow').forEach(row=>{let n=+row.dataset.verse;row.classList.toggle('selected',current.start!==null&&n>=current.start&&n<=current.end||n===selected)});}
 function clearResearch(){for(const id of ['commentary-result','word-result','refs-result','lexicon-result'])$(id).replaceChildren();$('external-cross').href='https://www.openbible.info/labs/cross-references/';}

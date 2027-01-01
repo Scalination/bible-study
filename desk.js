@@ -18,7 +18,7 @@ async function remote(path,token,body,method='POST'){
  if(!res.ok)throw Error('Account service rejected this request. Check your credentials or sign in again.');return res.json()
 }
 function status(t){if($('saveState'))$('saveState').textContent=t}
-function save(){
+function save(){recordChange();
  dirty=true;status('Saving…');let s=session,str=JSON.stringify(data);
  queue=queue.then(async()=>{
  if(!s){$('account').textContent='Guest · Save profile';status('Guest · temporary until you create a profile');return}
@@ -95,7 +95,7 @@ let tool='Select',pen='#cf7041';
 function freePage(p,root,top,title,entry,tools){
  observer.disconnect();
  const view=E('div',null,'freeview'),world=E('div',null,'world'),surface=E('canvas'),actions=bar(),hint=E('small'),saved=places.get(p)||[0,0];
- view.tabIndex=0;view.append(world);world.append(surface);p.art??=[];
+ view.tabIndex=0;world.dataset.paper=p.paper||0;view.append(world);world.append(surface);p.art??=[];
  const objects=new Map(),ctx=surface.getContext('2d');let active=null,wire=null;
  p.edges??=[];for(let i of p.items)if(i.to&&!p.edges.some(e=>e.from===i.id&&e.to===i.to))p.edges.push({from:i.id,to:i.to,side:'right'});
  function endPoint(node,side){return [node.offsetLeft+(side==='right'?node.offsetWidth:0),node.offsetTop+node.offsetHeight/2]}
@@ -151,7 +151,7 @@ function freePage(p,root,top,title,entry,tools){
  grip.onpointerdown=e=>{if(e.button)return;let [x,y]=point(e);offset=[x-it.pos[0],y-it.pos[1]];grip.setPointerCapture(e.pointerId);node.classList.add('dragging')};
  grip.onpointermove=e=>{if(grip.hasPointerCapture(e.pointerId)){let [x,y]=point(e);move(x-offset[0],y-offset[1])}};
  grip.onlostpointercapture=()=>{node.classList.remove('dragging');resize();save()};
- node.append(head,port(it,'left'),port(it,'right'));if(it.ref)node.append(E('small',heading(it),'citation'))
+ node.append(head,port(it,'left'),port(it,'right'));head.prepend(stamp(it));if(it.ref)node.append(E('small',heading(it),'citation'))
  if(it.ref){let q=E('div',null,'quote');q.dataset.item=it.id;formatted(it,q);node.append(q);q.oncontextmenu=e=>{e.preventDefault();menu(it,true)};head.append(B('•••',()=>menu(it,true),'more'))}
  head.append(B('×',()=>{if(!confirm('Remove this card?'))return;p.items=p.items.filter(x=>x!==it);if(p.edges)p.edges=p.edges.filter(x=>x.from!==it.id&&x.to!==it.id);for(let x of p.items)if(x.to===it.id)delete x.to;linkFrom=null;changed()},'remove'));
  node.append(note);world.append(node);
@@ -243,10 +243,87 @@ function dock(root,entry,drawTools,marks){
  if(drawTools){marks.classList.add('freeMarks');const quick=B('＋ Text',()=>{drawTools.firstElementChild.click();marks.lastElementChild.click()},'secondary');quick.ariaLabel='New text card';menu.append(quick)}
  update()
 }
-function studio(){chosen=null;kept=null;
+const bookName=p=>p.book||'Personal',sectionName=p=>p.section||'General',pageTitle=p=>p.title||'Untitled page';
+const layouts={'Blank':[],'Passage study':['Scripture','Observations','Interpretation','Application','Questions'],'Sermon notes':['Speaker and date','Main passage','Key points','Related Scripture','Next steps'],'Prayer journal':['Praise','Requests','Answered prayers'],'Weekly group':['Opening question','Read together','Discussion','Prayer and follow-up']};
+function openPage(i,write=false){
+ pop.close();page=i;tool='Select';ink=false;linkFrom=null;openTool='';if(write)changed();else studio()
+}
+function newPage(book,section,layout='Blank',name='New study'){
+ const p={book,section,title:name,items:layouts[layout].map((label,i)=>({id:uid(),marks:[],note:label+'\n',rich:[['B',null,null,null,null,[label]],['BR',null,null,null,null,[]]],pos:[22,24+i*185]})),free:true,lines:[]};
+ data.pages.push(p);openPage(data.pages.length-1,true);$('studyName').select()
+}
+function pageForm(kind){
+ const p=currentPage(),book=field('Notebook',bookName(p)),section=field('Section',sectionName(p)),title=field('Page name',pageTitle(p)),layout=select(Object.keys(layouts),0,()=>{});
+ layout.ariaLabel='Page template';
+ if(kind==='Notebook'){book.value='';section.value='General'}if(kind==='Section')section.value='';
+ if(kind!=='Move page')title.value='New study';
+ const choices=E('datalist');choices.id='booknames';book.setAttribute('list',choices.id);
+ for(let name of new Set(data.pages.map(bookName)))choices.append(new Option(name,name));
+ const secs=E('datalist');secs.id='sectionnames';section.setAttribute('list',secs.id);
+ function suggest(){secs.replaceChildren();for(let name of new Set(data.pages.filter(x=>bookName(x)===book.value).map(sectionName)))secs.append(new Option(name,name))}
+ book.oninput=suggest;suggest();
+ const label=(text,node)=>{let l=E('label',text);l.append(node);return l};
+ box(kind==='Move page'?kind:'New '+kind.toLowerCase(),label('Notebook',book),choices,label('Section',section),secs,label('Page name',title),...(kind==='Move page'?[]:[label('Template',layout)]),B(kind==='Move page'?'Move page':'Create',()=>{
+ if(!book.value.trim()||!section.value.trim()){(!book.value.trim()?book:section).focus();return}
+ const b=book.value.trim(),s=section.value.trim(),name=title.value.trim()||'Untitled page';
+ if(kind==='Move page'){Object.assign(p,{book:b,section:s,title:name});openPage(page,true)}
+ else newPage(b,s,Object.keys(layouts)[layout.selectedIndex],name)
+ },'primary'));(kind==='Notebook'?book:kind==='Section'?section:title).select()
+}
+function organize(){
+ let q=field('Search all studies, notes and Scripture'),tree=E('div',null,'study-tree'),trash=E('details');
+ const refresh=()=>{
+ tree.replaceChildren();const term=q.value.toLowerCase().trim();
+ const matches=data.pages.filter(p=>[bookName(p),sectionName(p),p.title,...p.items.flatMap(x=>[x.note,x.ref,x.text,x.tag])].join(' ').toLowerCase().includes(term));
+ for(let b of new Set(matches.map(bookName))){
+ let group=E('details');group.open=!!term||b===bookName(currentPage());let sum=E('summary',b);sum.prepend(glyph('book'));group.append(sum);
+ let books=matches.filter(p=>bookName(p)===b);
+ for(let section of new Set(books.map(sectionName))){
+ let sub=E('details');sub.open=!!term||section===sectionName(currentPage());sub.append(E('summary',section));
+ for(let p of books.filter(x=>sectionName(x)===section).sort((a,b)=>Number(!!b.pin)-Number(!!a.pin))){
+ let node=B((p.pin?'★ ':'')+pageTitle(p),()=>openPage(data.pages.indexOf(p)),p===currentPage()?'primary':'secondary');sub.append(node)}
+ group.append(sub)}
+ tree.append(group)}
+ if(!matches.length)tree.append(E('p','No matching pages.'))
+ };
+ q.oninput=refresh;refresh();trash.append(E('summary','Deleted pages ('+(data.bin||[]).length+')'));
+ for(let p of data.bin||[])trash.append(B('Restore · '+pageTitle(p),()=>{data.bin.splice(data.bin.indexOf(p),1);data.pages.push(p);openPage(data.pages.length-1,true)}));
+ box('Notebooks',q,bar(...['Notebook','Section','Page'].map(t=>B('＋ '+t,()=>pageForm(t)))),tree,trash);q.focus()
+}
+function optionsPage(){
+ const p=currentPage(),paper=select(['Dots','Lined','Grid','Plain'],p.paper||0,i=>{p.paper=i;openPage(page,true)});paper.ariaLabel='Canvas paper';
+ box('Page options',E('small',bookName(p)+' › '+sectionName(p)),B('Move or rename page',()=>pageForm('Move page')),B(p.pin?'Unpin page':'Pin page',()=>{p.pin=!p.pin;openPage(page,true)}),B('Duplicate page',()=>{let copy=structuredClone(p);copy.title=pageTitle(p)+' (copy)';data.pages.push(copy);openPage(data.pages.length-1,true)}),B('Create from template',()=>pageForm('Page')),E('div','Freeform paper'),paper,B('Export text and references',()=>{
+ let body=[pageTitle(p),bookName(p)+' / '+sectionName(p),...p.items.map(it=>[it.ref&&it.ref+' · '+it.version,it.text,it.tag,it.note].filter(Boolean).join('\n'))].join('\n\n');
+ let a=E('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain'}));a.download='Study.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ }),B('Move to deleted pages',()=>{(data.bin??=[]).push(p);data.pages.splice(page,1);if(!data.pages.length)data.pages.push(fresh().pages[0]);openPage(Math.max(0,page-1),true)}))
+}
+const journals=new WeakMap();
+function historyOf(p){
+ if(!journals.has(p))journals.set(p,{undo:[],redo:[],last:JSON.stringify(p)});
+ return journals.get(p)
+}
+function recordChange(){
+ const p=currentPage(),h=historyOf(p),now=JSON.stringify(p);
+ if(h.last===now)return;
+ if(!h.undo.length||!chosen?.isConnected||document.activeElement!==chosen||Date.now()-(h.time||0)>650||h.writer!==chosen){h.undo.push(h.last);if(h.undo.length>30)h.undo.shift()}
+ h.time=Date.now();h.writer=chosen;h.last=now;h.redo=[]
+}
+function stepHistory(from,to){
+ const p=currentPage(),h=historyOf(p);if(!h[from].length)return flash('Nothing to '+from);
+ h[to].push(JSON.stringify(p));let state=JSON.parse(h[from].pop());for(let k of Object.keys(p))delete p[k];Object.assign(p,state);h.last=JSON.stringify(p);h.time=0;openPage(page,true)
+}
+function classify(it){
+ box('Tag note',...['Important','Question','To do','Done','Prayer','Follow up','Remove tag'].map(t=>B(t,()=>{it.tag=t==='Remove tag'?'':t;pop.close();changed()})))
+}
+function stamp(it){
+ let b=B(it.tag||'☆',()=>classify(it),'tagNote');b.title='Tag note';b.ariaLabel=it.tag||'Tag note';return b
+}
+function studio(){chosen=null;kept=null;historyOf(currentPage());
  let p=currentPage(),root=$('workspace'),title=field('Study title',p.title),state=E('small',session?(dirty?'Saving…':session.token?'Online account':'Local profile · this browser'):'Guest · sign in to keep your work');state.id='saveState';title.oninput=()=>{p.title=title.value;pages.options[page].textContent=p.title;save()};
- let pages=select(data.pages.map(p=>p.title||'Untitled study'),page,i=>{page=i;linkFrom=null;ink=false;studio()});pages.ariaLabel='Choose study';
- let top=bar(pages,B('＋ Page',()=>{data.pages.push({title:'New study',items:[],lines:[],free:true});page=data.pages.length-1;linkFrom=null;changed();$('studyName').select()}),state,B(session?'Save now':'Create profile / Sign in',()=>session?save():account(),'primary'));
+ let pages=select(data.pages.map(x=>(x.pin?'★ ':'')+pageTitle(x)),page,i=>openPage(i));pages.ariaLabel='Choose study';
+ let drawer=B('Notebooks · '+bookName(p)+' › '+sectionName(p),organize,'secondary orgButton');drawer.prepend(glyph('library'));drawer.title='Browse notebooks or search all notes';
+ let top=bar(drawer,pages,B('＋ Page',()=>newPage(bookName(p),sectionName(p))),B('Page options',optionsPage),state,B(session?'Save now':'Sign in',()=>session?save():account(),'primary'));top.classList.add('organizer');
+ const prev=B('↶',()=>stepHistory('undo','redo')),next=B('↷',()=>stepHistory('redo','undo'));prev.ariaLabel=prev.title='Undo';next.ariaLabel=next.title='Redo';top.append(prev,next);
  title.id='studyName';
  const versionPick=$('translation').cloneNode(true);versionPick.id='insert-version';versionPick.setAttribute('aria-label','Insert translation');versionPick.value=p.version||$('translation').value;if(!versionPick.value)versionPick.value=$('translation').value;
  const stylePick=E('select');stylePick.id='insert-layout';stylePick.ariaLabel='Insert layout';for(let label of ['Study','Compact','Reader'])stylePick.add(new Option(label+' view',label.toLowerCase()));stylePick.value=readingStyle;
@@ -260,7 +337,7 @@ function studio(){chosen=null;kept=null;
  if(!p.items.length)board.append(E('p','Insert Scripture above, add a note, or bring a passage here from the reader.','empty'));
  for(let it of p.items){let card=E('div',null,'sheet');card.id='s'+it.id;let note=editor(it,()=>board.repaint?.());
  let left=E('div');if(it.ref){let body=E('div',null,'quote');body.dataset.item=it.id;formatted(it,body);left.append(bar(B(heading(it),()=>menu(it,true)),B(linkFrom===it.id?'Cancel':it.to?'Unlink':'Connect',()=>{if(linkFrom){if(linkFrom!==it.id)p.items.find(x=>x.id===linkFrom).to=it.id;linkFrom=null}else if(it.to)delete it.to;else linkFrom=it.id;changed()}),B('•••',()=>menu(it,true))),body);left.oncontextmenu=e=>{e.preventDefault();menu(it,true)};if(it.to){let dest=p.items.find(x=>x.id===it.to);if(dest)left.append(B('↳ '+dest.ref,()=>$('s'+it.to).scrollIntoView({block:'center'})))}}
- let right=E('div');right.append(note,B('Remove',()=>{if(!confirm('Remove this entry and its notes?'))return;p.items=p.items.filter(x=>x!==it);if(p.edges)p.edges=p.edges.filter(x=>x.from!==it.id&&x.to!==it.id);for(let x of p.items)if(x.to===it.id)delete x.to;linkFrom=null;changed()},'remove'));card.append(left,right);board.append(card)}
+ let right=E('div');right.append(stamp(it),note,B('Remove',()=>{if(!confirm('Remove this entry and its notes?'))return;p.items=p.items.filter(x=>x!==it);if(p.edges)p.edges=p.edges.filter(x=>x.from!==it.id&&x.to!==it.id);for(let x of p.items)if(x.to===it.id)delete x.to;linkFrom=null;changed()},'remove'));card.append(left,right);board.append(card)}
  function paint(){let w=board.clientWidth,h=board.clientHeight;if(!w)return;canvas.width=Math.min(w*2,2500);canvas.height=Math.min(h*2,12000);let c=canvas.getContext('2d');c.scale(canvas.width/w,canvas.height/h);c.lineWidth=2;c.strokeStyle='#a06c29';for(let t of p.items)if(t.to&&$('s'+t.to)){let a=$('s'+t.id).offsetTop+35,b=$('s'+t.to).offsetTop+35;c.beginPath();c.moveTo(34,a);c.bezierCurveTo(0,a,0,b,34,b);c.stroke();c.fillText('▶',27,b+3)}
  c.strokeStyle='#225983';c.lineCap='round';for(let line of p.lines){c.beginPath();for(let [x,y] of line)c.lineTo(x*w,y);c.stroke()}}
  function point(e){let rect=canvas.getBoundingClientRect();return [(e.clientX-rect.left)/rect.width,e.clientY-rect.top]}
