@@ -3,7 +3,7 @@
 The Threshold's private gathering remains separate. The public reading room contains no participant details, invitation password or Teams link.
 
 ## Implemented
-- 66-book chapter/passages navigation and public-domain translation comparison (BSB and KJV; additional eligible English translations from the live catalog).
+- 66-book chapter/passages navigation, full-translation word/phrase concordance, and public-domain translation comparison (BSB, KJV, WEB Updated; additional eligible English translations from the live catalog).
 - Curated direct-reading classic commentaries, live catalog and license links. Exact range match where available; otherwise chapter-level notes. In-app content only for verified public-domain editions. Link-only modern commentaries and unreviewed editions.
 - Berean original-language interlinear, clickable Strong's IDs and STEPBible lexicon (CC BY 4.0).
 - OpenBible.info cross-references, chapter research and a curated interpretation map.
