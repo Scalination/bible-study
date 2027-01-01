@@ -115,11 +115,11 @@ indent:'M3 4H21M11 9H21M11 15H21M3 20H21M3 9L7 12L3 15',outdent:'M3 4H21M11 9H21
 clear:'M3 5H18M11 5L6 19M13 13L21 21M21 13L13 21',menu:'M3 6H21M3 12H21M3 18H21'};
 let svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','symbol');svg.setAttribute('aria-hidden','true');path.setAttribute('d',shapes[key]||shapes.book);svg.append(path);return svg
 }
-function playLesson(id,title,label){const frame=el('iframe');frame.title=title;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';
- $('movie-name').textContent=title+' · '+label;$('player').replaceChildren(frame);$('movie-source').replaceChildren(link('Open on YouTube ↗','https://www.youtube.com/watch?v='+id));$('watch').showModal()}
+function playLesson(id,title,label){if(!Object.hasOwn(D.publishers,id))return;const frame=el('iframe');frame.title=title;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';
+ $('movie-name').textContent=title+' · '+label;$('player').replaceChildren(frame);$('movie-source').replaceChildren(el('span',D.publishers[id]+' · '),link('Open on YouTube ↗','https://www.youtube.com/watch?v='+id));$('watch').showModal()}
 function decorate(c,title,tag,url){
  const movie=D.movies[url];
- if(movie){
+ if(movie&&Object.hasOwn(D.publishers,movie[0])){
  const [id,label]=movie;
  const poster=button('',()=>{playLesson(id,title,label)},'poster');
  const img=el('img');img.alt='';img.loading='lazy';img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';img.onerror=()=>img.remove();let caption=el('span',label);caption.prepend(glyph('play'));poster.append(img,caption);poster.ariaLabel='Play '+title+' · '+label;c.prepend(poster)
@@ -177,7 +177,7 @@ function renderMedia(){const q=$('media-search').value.toLowerCase(),topic=$('me
 for(const id of ['media-search','media-topic','media-type'])$(id).addEventListener(id.endsWith('search')?'input':'change',renderMedia);
 function questionLesson([kind,speaker,title,url]){
  const row=el('section',null,'question-lesson'),video=kind==='Video';
- const heading=el('div',kind+' · '+speaker,'lesson-type');heading.prepend(glyph(video?'play':'book'));
+ const heading=el('div',video?D.publishers[url.split('v=')[1]]:kind+' · '+speaker,'lesson-type');heading.prepend(glyph(video?'play':'book'));
  row.append(heading);
  if(video){
   const id=new URL(url).searchParams.get('v');
@@ -192,21 +192,48 @@ function questionLesson([kind,speaker,title,url]){
  actions.append(link(video?'YouTube ↗':kind==='Panel'?'Open discussion ↗':'Open sermon ↗',url),keep);
  row.append(actions);return row
 }
+const videoSources=['Got Questions','BibleProject','Voddie Baucham','Mike Winger'];
+const channelRail=el('div',null,'video-sources');
+const tidyQuery=str=>str.toLowerCase().replace(/\.org\b/g,'').replace(/\s+/g,'');
+for(const name of ['All videos',...videoSources]){
+ const b=button(name,()=>{
+  $('question-search').value=name==='All videos'?'':name;
+  $('question-topic').selectedIndex=0;renderQuestions()
+ },'secondary');
+ channelRail.append(b)
+}
+$('questions').querySelector('.filters').before(channelRail);
+const official=el('div',null,'official-videos');
+official.append(link('GotQuestions.org videos ↗','https://www.youtube.com/@gotquestions/videos'),link('BibleProject video library ↗','https://bibleproject.com/videos/'));
+$('questions').append(official);
 function renderQuestions(){
- const q=$('question-search').value.trim().toLowerCase(),topic=$('question-topic').value;
- const list=D.questions.filter(x=>(!topic||topic===x[0])&&[...x,...(D.questionMedia[x[1]]||[]).flatMap(a=>a.slice(0,3))].join(' ').toLowerCase().includes(q));
+ const q=tidyQuery($('question-search').value),topic=$('question-topic').value;
+ const matches=item=>tidyQuery(item.slice(0,3).join(' ')).includes(q);
+ [...channelRail.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i?tidyQuery(b.textContent)===q:!q)));
+ const list=D.questions.filter(x=>(!topic||topic===x[0])&&(tidyQuery(x.slice(0,3).join(' ')).includes(q)||(D.questionMedia[x[1]]||[]).some(matches)));
  $('question-list').replaceChildren(...list.map(([t,title,r,desc,view])=>{
-  const c=card(title,t,desc),media=D.questionMedia[title]||[];
-  c.querySelector('.emblem')?.remove();
-  const save=c.querySelector('.keep');save.textContent='☆ Save question';
+  const media=D.questionMedia[title]||[],c=el('article',null,'card');
+  const videos=media.filter(x=>x[0]==='Video'&&Object.hasOwn(D.publishers,x[3].split('v=')[1]));
+  const sermons=media.filter(x=>x[0]!=='Video');
+  const top=el('div',null,'lesson-actions'),save=button('☆ Save question',()=>window.saveResource({title,tag:t}),'keep');
+  top.append(el('span',t,'tag'),save);c.append(top,el('h3',title));
+  if(videos.length){
+   const pick=el('select'),box=el('div',null,'video-answer');
+   pick.ariaLabel='Video for '+title;
+   videos.forEach((v,i)=>pick.add(new Option(v[1]+' · '+v[2],i)));
+   pick.selectedIndex=Math.max(0,videos.findIndex(matches));
+   const show=()=>box.replaceChildren(questionLesson(videos[pick.selectedIndex]));
+   pick.onchange=show;show();
+   const label=el('label','Choose a video ('+videos.length+')','video-pick');
+   label.append(pick);c.append(label,box)
+  }
   const study=el('div',null,'lesson-actions');
   study.append(button('Study '+r,()=>readReference(r),'primary'));
   if(view)study.append(button('Compare views',()=>{$('doctrine-topic').value='';$('view-search').value=view;$('view-filter').value='';renderDoctrine();navigate('doctrine')}));
   c.append(study);
-  for(const item of media.slice(0,2))c.append(questionLesson(item));
-  if(media.length>2){
-   const more=el('details',null,'extra-lesson');more.open=!!q&&media.slice(2).some(item=>item.slice(0,3).join(' ').toLowerCase().includes(q));
-   more.append(el('summary','Also explore · '+media[2][1]),...media.slice(2).map(questionLesson));c.append(more)
+  if(sermons.length){
+   const more=el('details',null,'extra-lesson');more.open=!!q&&sermons.some(matches);
+   more.append(el('summary',sermons.length>1?'Sermons & discussion':'Sermon · '+sermons[0][1]),...sermons.map(questionLesson));c.append(more)
   }
   return c
  }));
@@ -223,7 +250,7 @@ $('export').addEventListener('click',()=>{const text=notes.map(n=>'# '+n.ref+'\n
 // Keep navigation by learning goal consistent across the four sections.
 const paths=[
  ['teaching','Watch & learn','play','Choose a lesson','Filter by topic or format. Play a preview here or follow the link to the full teaching.'],
- ['questions','Ask a question','question','Explore a Bible question','Read the passage, play a video here or open the sermon on its publisher’s site. Search by question, teacher or passage.'],
+ ['questions','Ask a question','question','Explore a Bible question','Choose a teacher or channel to see their videos first. Use the menu on each question to switch videos.'],
  ['doctrine','Compare beliefs','doctrine','Compare interpretations','Choose a subject and expand “Compare views” to see the claims and supporting passages.'],
  ['sources','Find resources','library','Find a study resource','Pick a collection or search all resources. Links marked ↗ open another website.']
 ];

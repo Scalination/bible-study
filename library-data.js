@@ -1636,8 +1636,7 @@ window.ThresholdLibrary={
       "Part 1"
     ],
     "https://biblethinker.org/romans/": [
-      "wi1Claoj1Uk",
-      "Romans 14"
+      "hRwWLeKhViQ", "Romans overview"
     ],
     "https://biblethinker.org/hebrews/": [
       "zq-Nx9bCBJ8",
@@ -1660,12 +1659,10 @@ window.ThresholdLibrary={
       "Part 1"
     ],
     "https://biblethinker.org/marriage-divorce-remarriage/": [
-      "N2pC6ZikbYo",
-      "Divorce and remarriage"
+      "H8PFVZgIQ2w", "1 Peter 3:1–6"
     ],
     "https://biblethinker.org/past-qa-sessions/": [
-      "up8hPCnFVjk",
-      "Episode 25"
+      "7eExtYuAgB8", "Jesus and prophecy"
     ],
     "https://www.youtube.com/watch?v=3HQSlQLYQsE": [
       "3HQSlQLYQsE",
@@ -1676,6 +1673,61 @@ window.ThresholdLibrary={
       "Watch investigation"
     ]
   }
+};
+// Only add exact video IDs after checking the original publisher or hosting ministry.
+window.ThresholdLibrary.publishers = {
+  "_HvUEwtB_rs": "Got Questions Ministries",
+  "Fv3l-Dhsrs0": "Got Questions Ministries",
+  "cocdaAhBIVE": "Got Questions Ministries",
+  "d83pH_nSsqE": "Got Questions Ministries",
+  "fRpYyEdfDi4": "Got Questions Ministries",
+  "o8mpvvSNWRg": "Got Questions Ministries",
+  "v29Rip_RmXs": "Got Questions Ministries",
+  "t02FHgFLZms": "Got Questions Ministries",
+  "HLwcdrFeAt4": "Got Questions Ministries",
+  "qg2iTPv7YXI": "Got Questions Ministries",
+  "DjB1P3bPsi8": "Got Questions Ministries",
+  "IqU6cEwuq28": "Got Questions Ministries",
+  "9V8f5w7aO38": "Got Questions Ministries",
+  "25hX68NuP9g": "Got Questions Ministries",
+  "G-2e9mMf7E8": "BibleProject",
+  "pad0vij8fmg": "BibleProject",
+  "Y71r-T98E2Q": "BibleProject",
+  "1fNWTZZwgbs": "BibleProject",
+  "G_OlRWGLdnw": "BibleProject",
+  "zQLazbgz90c": "BibleProject",
+  "QpnIrbq2bKo": "BibleProject",
+  "edcqUu_BtN0": "BibleProject",
+  "Sew1kBIe-W0": "BibleProject",
+  "7RoqnGcEjcs": "BibleProject",
+  "yiHf8klCCc4": "BibleProject",
+  "GswSg2ohqmA": "BibleProject",
+  "afVN-7vY0KA": "BibleProject",
+  "GvLqRpGCayA": "Mike Winger",
+  "28HVFJttJiQ": "Mike Winger",
+  "E7DUH7Y128Y": "Grace Family Baptist Church",
+  "Pvj5JTlF9aU": "Grace Family Baptist Church",
+  "IJ_J5MWPY2Y": "Grace Family Baptist Church",
+  "Fr1_lS-RgQA": "Grace Family Baptist Church",
+  "gr6YjbQr9gA": "Grace Family Baptist Church",
+  "7nX2MzSDhGE": "Founders Ministries",
+  "xyZr-K3STsU": "Laidlaw College",
+  "rEUtpIvjexU": "Southern Seminary",
+  "4Aotvgt4vd0": "Calvary Tucson with Robert Furrow",
+  "QcnBdQV3-4U": "The Crossway Podcast",
+  "Ng0HMOs7ky0": "BibleThinker · Mike Winger",
+  "VfQCgNLV6Rw": "BibleThinker · Mike Winger",
+  "n-0M1f1iJ5Y": "BibleThinker · Mike Winger",
+  "EjnwldgqN8c": "BibleThinker · Mike Winger",
+  "WWlpQauXiTU": "BibleThinker · Mike Winger",
+  "zq-Nx9bCBJ8": "BibleThinker · Mike Winger",
+  "7c7jWg60N_0": "BibleThinker · Mike Winger",
+  "qoGKJEENngc": "BibleThinker · Mike Winger",
+  "3HQSlQLYQsE": "BibleThinker · Mike Winger",
+  "X2Ip_3A32W0": "BibleThinker · Mike Winger",
+  "hRwWLeKhViQ": "BibleThinker · Mike Winger",
+  "H8PFVZgIQ2w": "BibleThinker · Mike Winger",
+  "7eExtYuAgB8": "BibleThinker · Mike Winger"
 };
 window.ThresholdLibrary.questionMedia = {
   "Is Jesus fully God?": [
@@ -1690,6 +1742,12 @@ window.ThresholdLibrary.questionMedia = {
       "John Piper",
       "In the Beginning Was the Word",
       "https://www.desiringgod.org/messages/in-the-beginning-was-the-word"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "John 1–12 · book overview",
+      "https://www.youtube.com/watch?v=G-2e9mMf7E8"
     ]
   ],
   "Is the Holy Spirit a person or merely a force?": [
@@ -1704,23 +1762,53 @@ window.ThresholdLibrary.questionMedia = {
       "John Piper",
       "The Holy Spirit: He Is God!",
       "https://www.desiringgod.org/messages/the-holy-spirit-he-is-god"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "Who is the Holy Spirit?",
+      "https://www.youtube.com/watch?v=Fv3l-Dhsrs0"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "The Spirit at Pentecost · background",
+      "https://www.youtube.com/watch?v=pad0vij8fmg"
     ]
   ],
   "What does salvation by grace through faith mean?": [
     [
       "Video",
-      "Ottawa Gospel Hall",
-      "Grace, faith and good works in Ephesians 2",
-      "https://www.youtube.com/watch?v=l1w4JkyfQKM"
+      "Got Questions",
+      "Salvation by grace through faith · podcast",
+      "https://www.youtube.com/watch?v=cocdaAhBIVE"
     ],
     [
       "Sermon",
       "John Piper",
       "But God…",
       "https://www.desiringgod.org/messages/but-god"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "Ephesians · book overview",
+      "https://www.youtube.com/watch?v=Y71r-T98E2Q"
     ]
   ],
   "Can a Christian lose salvation?": [
+    [
+      "Video",
+      "Voddie Baucham",
+      "Can Christians lose their salvation?",
+      "https://www.youtube.com/watch?v=E7DUH7Y128Y"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "When Is Saving Repentance Impossible?",
+      "https://www.desiringgod.org/messages/when-is-saving-repentance-impossible"
+    ],
     [
       "Video",
       "Got Questions",
@@ -1728,10 +1816,10 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=d83pH_nSsqE"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "When Is Saving Repentance Impossible?",
-      "https://www.desiringgod.org/messages/when-is-saving-repentance-impossible"
+      "Video",
+      "BibleProject",
+      "Hebrews · book overview",
+      "https://www.youtube.com/watch?v=1fNWTZZwgbs"
     ]
   ],
   "Why did Jesus die?": [
@@ -1746,6 +1834,18 @@ window.ThresholdLibrary.questionMedia = {
       "John Piper",
       "Christ Died for Our Sins That We Might Die to Sin",
       "https://www.desiringgod.org/messages/christ-died-for-our-sins-that-we-might-die-to-sin"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "Why Jesus took our place",
+      "https://www.youtube.com/watch?v=fRpYyEdfDi4"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "Sacrifice and atonement",
+      "https://www.youtube.com/watch?v=G_OlRWGLdnw"
     ]
   ],
   "Has Joel 2 already been fulfilled?": [
@@ -1763,9 +1863,9 @@ window.ThresholdLibrary.questionMedia = {
     ],
     [
       "Video",
-      "Steve Gregg",
-      "What Peter says about Joel at Pentecost · Acts 2",
-      "https://www.youtube.com/watch?v=KkCHXEa7F5E"
+      "Got Questions",
+      "Background · What is the day of the Lord?",
+      "https://www.youtube.com/watch?v=o8mpvvSNWRg"
     ]
   ],
   "Is the millennium literal or symbolic?": [
@@ -1786,6 +1886,18 @@ window.ThresholdLibrary.questionMedia = {
       "Desiring God",
       "Three views in conversation · An Evening of Eschatology",
       "https://www.desiringgod.org/interviews/an-evening-of-eschatology"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "Is the millennial kingdom literal?",
+      "https://www.youtube.com/watch?v=v29Rip_RmXs"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "Revelation 12–22 · book overview",
+      "https://www.youtube.com/watch?v=QpnIrbq2bKo"
     ]
   ],
   "How can I evaluate biblical prophecy?": [
@@ -1800,6 +1912,24 @@ window.ThresholdLibrary.questionMedia = {
       "Alistair Begg",
       "Getting the Picture · Daniel 7",
       "https://www.truthforlife.org/resources/sermon/getting-picture/"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "Background · When should we read the Bible literally?",
+      "https://www.youtube.com/watch?v=t02FHgFLZms"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "How to read the prophets",
+      "https://www.youtube.com/watch?v=edcqUu_BtN0"
+    ],
+    [
+      "Video",
+      "Voddie Baucham",
+      "Discernment · Beware false prophets",
+      "https://www.youtube.com/watch?v=Pvj5JTlF9aU"
     ]
   ],
   "How should Christians understand the Old Testament law?": [
@@ -1814,14 +1944,26 @@ window.ThresholdLibrary.questionMedia = {
       "John Piper",
       "Why the Law Was Given",
       "https://www.desiringgod.org/messages/why-the-law-was-given"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "Must Christians obey the Old Testament law?",
+      "https://www.youtube.com/watch?v=HLwcdrFeAt4"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "Reading biblical law",
+      "https://www.youtube.com/watch?v=Sew1kBIe-W0"
     ]
   ],
   "Can women serve as pastors or elders?": [
     [
       "Video",
-      "Mike Winger",
-      "Women in ministry · 1 Timothy 2 in depth",
-      "https://www.youtube.com/watch?v=GvLqRpGCayA"
+      "Got Questions",
+      "What does Scripture say about women pastors?",
+      "https://www.youtube.com/watch?v=qg2iTPv7YXI"
     ],
     [
       "Sermon",
@@ -1831,17 +1973,35 @@ window.ThresholdLibrary.questionMedia = {
     ],
     [
       "Video",
+      "Mike Winger",
+      "Women in ministry · 1 Timothy 2 in depth",
+      "https://www.youtube.com/watch?v=GvLqRpGCayA"
+    ],
+    [
+      "Video",
       "Craig Keener",
       "Women teaching in the early church · another reading",
       "https://www.youtube.com/watch?v=xyZr-K3STsU"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "1 Timothy · book overview",
+      "https://www.youtube.com/watch?v=7RoqnGcEjcs"
+    ],
+    [
+      "Video",
+      "Voddie Baucham",
+      "Background · Leadership at church and at home",
+      "https://www.youtube.com/watch?v=IJ_J5MWPY2Y"
     ]
   ],
   "Do spiritual gifts continue today?": [
     [
       "Video",
-      "Sam Storms",
-      "The case for continuing spiritual gifts",
-      "https://www.youtube.com/watch?v=MxE1eTjbxQY"
+      "Got Questions",
+      "Is cessationism biblical?",
+      "https://www.youtube.com/watch?v=DjB1P3bPsi8"
     ],
     [
       "Sermon",
@@ -1851,9 +2011,15 @@ window.ThresholdLibrary.questionMedia = {
     ],
     [
       "Video",
-      "Geeky Christian",
-      "The case for cessationism",
-      "https://www.youtube.com/watch?v=usGbWMOlETM"
+      "BibleProject",
+      "1 Corinthians · book overview",
+      "https://www.youtube.com/watch?v=yiHf8klCCc4"
+    ],
+    [
+      "Video",
+      "Sam Storms",
+      "Ten questions about spiritual gifts · audio essay",
+      "https://www.youtube.com/watch?v=QcnBdQV3-4U"
     ]
   ],
   "What does biblical marriage require of spouses?": [
@@ -1874,28 +2040,58 @@ window.ThresholdLibrary.questionMedia = {
       "Alistair Begg",
       "A Word to Husbands · Part 1",
       "https://www.truthforlife.org/resources/sermon/word-husbands-part-one/video/"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "Applying Scripture to marriage problems",
+      "https://www.youtube.com/watch?v=IqU6cEwuq28"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "Ephesians · book overview",
+      "https://www.youtube.com/watch?v=Y71r-T98E2Q"
+    ],
+    [
+      "Video",
+      "Voddie Baucham",
+      "Christ and his bride · Ephesians 5:22–33",
+      "https://www.youtube.com/watch?v=7nX2MzSDhGE"
     ]
   ],
   "Why does God allow suffering?": [
     [
       "Video",
-      "William Lane Craig",
-      "Can a good God and suffering coexist?",
-      "https://www.youtube.com/watch?v=zvbH00IGZzI"
+      "Voddie Baucham",
+      "Is God sovereign over evil and suffering?",
+      "https://www.youtube.com/watch?v=Fr1_lS-RgQA"
     ],
     [
       "Sermon",
       "John Piper",
       "Subjected to Futility in Hope · Part 1",
       "https://www.desiringgod.org/messages/subjected-to-futility-in-hope-part-1"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "Why do innocent people suffer?",
+      "https://www.youtube.com/watch?v=9V8f5w7aO38"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "Suffering and wisdom in Job",
+      "https://www.youtube.com/watch?v=GswSg2ohqmA"
     ]
   ],
   "How should Genesis 1 be interpreted?": [
     [
       "Video",
-      "John Lennox",
-      "What does “day” mean in Genesis?",
-      "https://www.youtube.com/watch?v=9tZx6khzTRM"
+      "Voddie Baucham",
+      "In the beginning, God created",
+      "https://www.youtube.com/watch?v=gr6YjbQr9gA"
     ],
     [
       "Sermon",
@@ -1908,6 +2104,25 @@ window.ThresholdLibrary.questionMedia = {
       "BibleProject",
       "What is Genesis 1 about?",
       "https://www.youtube.com/watch?v=afVN-7vY0KA"
+    ],
+    [
+      "Video",
+      "Got Questions",
+      "The days of creation",
+      "https://www.youtube.com/watch?v=25hX68NuP9g"
     ]
   ]
 };
+// Reuse the same verified video addresses in Watch & Learn.
+{
+ const d=window.ThresholdLibrary;
+ d.guides.splice(1,0,['Got Questions Ministries · videos','https://www.youtube.com/@gotquestions/videos','Short video answers and conversations about Scripture'],['BibleProject · animated videos','https://bibleproject.com/videos/','Book overviews, biblical themes and visual guides']);
+ const seen=new Set(d.media.map(x=>x[4]));
+ for(const [topic,question] of d.questions){
+  for(const [format,teacher,title,url] of d.questionMedia[question]||[]){
+   if(format!=='Video'||!d.publishers[url.split('v=')[1]]||seen.has(url))continue;
+   seen.add(url);d.media.push([topic,format,teacher,title,url,question]);
+   d.movies[url]=[url.split('v=')[1],'Play video']
+  }
+ }
+}

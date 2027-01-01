@@ -178,3 +178,13 @@ button.dash-row:hover,.dash-action:hover{text-decoration:underline;cursor:pointe
 #question-list .extra-lesson{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
 #question-list .extra-lesson summary{font-size:14px;color:var(--link);cursor:pointer}
 @media(max-width:680px){#question-list .lesson-actions button{min-height:42px}}
+
+.video-sources,.official-videos{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:15px 0}
+.official-videos{gap:18px;font-size:14px}
+.video-sources .secondary[aria-pressed=true]{background:var(--accent,#285141);color:white}
+#question-list .video-pick{display:block;font:600 13px var(--sans);color:var(--muted);margin:14px 0 7px}
+#question-list .video-pick select{display:block;width:100%;max-width:100%;min-width:0;padding:10px 25px 10px 8px;margin-top:5px;font:15px var(--sans);border-radius:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);text-overflow:ellipsis}
+#question-list .video-answer .question-lesson{border:none;margin:0 0 10px;padding:4px 0}
+#question-list .video-answer .lesson-type{font-size:13px}
+#question-list .lesson-actions .keep{color:var(--link);background:transparent}
+@media(max-width:680px){.video-sources button{font-size:13px;min-height:42px}#question-list .video-pick select{font-size:16px}}
