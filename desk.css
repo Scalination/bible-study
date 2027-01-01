@@ -188,3 +188,45 @@ button.dash-row:hover,.dash-action:hover{text-decoration:underline;cursor:pointe
 #question-list .video-answer .lesson-type{font-size:13px}
 #question-list .lesson-actions .keep{color:var(--link);background:transparent}
 @media(max-width:680px){.video-sources button{font-size:13px;min-height:42px}#question-list .video-pick select{font-size:16px}}
+
+/* A single horizontally scrollable time scale on desktop and touch screens. */
+.reader,#timeline,.context-panel{min-width:0;max-width:100%}
+#timeline .time-tools,.time-legend,.time-info{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#timeline .time-tools select{flex:1 1 165px;width:0;min-width:120px;max-width:100%;background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:9px;border-radius:8px;font-size:14px}
+#timeline .time-tools button,#timeline .time-info button{padding:8px 11px;min-height:38px;font-size:13px}
+.time-tools button:disabled{display:none}
+.time-tools button[aria-label]:disabled{display:block}
+.time-legend{padding:12px 0;gap:6px 15px;font:600 12px var(--sans);color:var(--muted)}
+.time-legend span{display:flex;align-items:center;gap:5px}
+.time-legend span:before{content:'';display:inline-block;width:16px;height:9px;border-radius:3px;background:var(--tint);border:1px solid var(--edge)}
+.time-legend .milestone:before,.time-point{width:9px;height:9px;transform:rotate(45deg);background:#b98d43;border-radius:1px;border:0}
+.time-legend .prophet,.time-band.prophet{--edge:#478372;--tint:#cae8de}
+.time-legend .ruler,.time-band.ruler{--edge:#8e69ac;--tint:#e5d7f4}
+.time-legend .people,.time-band.people{--edge:#5484bb;--tint:#d0e4fa}
+.time-legend .possible,.time-band.possible{--edge:#b17928;--tint:#f9e6c1}
+.night :is(.time-legend,.time-grid) .prophet{--edge:#74cfb0;--tint:#234c47}
+.night :is(.time-legend,.time-grid) .ruler{--edge:#c2a2ee;--tint:#4b3b64}
+.night :is(.time-legend,.time-grid) .people{--edge:#87b6ed;--tint:#2e4763}
+.night :is(.time-legend,.time-grid) .possible{--edge:#edbf77;--tint:#58442b}
+.time-scroll{max-width:100%;width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:10px;scrollbar-color:#a88b59 transparent;padding:10px 0 4px}
+.time-grid{margin:auto;position:relative;isolation:isolate;font:14px var(--sans)}
+.time-axis,.time-point,.time-event,.time-guide,.time-tick,.time-band,.time-fill,.time-caption{position:absolute}
+.time-axis{left:16px;right:16px;border-top:2px solid #b98d43}
+.time-axis:after{content:'';position:absolute;right:0;top:-5px;width:8px;height:8px;transform:rotate(45deg);border-top:2px solid #b98d43;border-right:2px solid #b98d43}
+.time-guide{border-left:1px dashed #ba975b9e;bottom:4px;z-index:-1}
+.time-point{margin:-4px 0 0 -4px}
+.time-tick{transform:translateX(-50%);font-size:11px;font-weight:650;background:var(--paper);padding:2px;color:var(--muted)}
+#timeline .time-event{background:var(--paper);width:126px;margin-left:-63px;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:12px/1.15 var(--sans);height:54px;padding:3px}
+#timeline .time-event small{color:var(--link);display:block;font-size:11px;margin-bottom:3px}
+#timeline .time-band{width:100%;height:35px;left:0;background:transparent;border:0;padding:0;color:var(--ink);border-radius:5px}
+.time-fill{top:2px;height:31px;border-radius:6px;border:1px solid var(--edge);border-left-width:4px;background:var(--tint)}
+.time-grid .possible .time-fill,.time-legend .possible:before{border:2px dashed var(--edge);background:repeating-linear-gradient(120deg,var(--tint) 0 5px,transparent 5px 9px)}
+.time-caption{top:0;display:flex;align-items:center;white-space:nowrap;height:35px;gap:7px;font:650 13px var(--sans);text-shadow:0 0 4px var(--paper)}
+.time-caption small{font-size:12px;font-weight:500}
+#timeline .time-event:is(:hover,[aria-pressed=true]),#timeline .time-band:is(:hover,[aria-pressed=true]) .time-fill{outline:2px solid var(--link,#346652);outline-offset:1px}
+#timeline .time-band:focus-visible{outline-offset:-2px}
+.time-info{min-height:50px;justify-content:space-between;margin-top:9px}
+#timeline .time-note{font-size:13px;color:var(--muted);line-height:1.5}
+#timeline .time-detail{border-top:1px solid var(--line)}
+#timeline .time-detail summary{padding:10px 0;font-size:14px}
+@media(max-width:680px){#timeline .context-panel{padding:0 9px 8px}#timeline .time-tools select{font-size:16px}#timeline .time-tools button{min-height:42px}#timeline>.context-panel h3{font-size:20px}}
