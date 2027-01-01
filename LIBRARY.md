@@ -38,3 +38,9 @@ The current standard is historic Nicene creedal orthodoxy; labels apply to speci
 4. More diverse Christian perspectives and cited primary sources, review status and correction workflow.
 5. Study plans, personal tagged notes, bookmarks, visual timelines, maps and passage workspaces.
 6. Weekly gathering study bundles and integration with the encrypted portal, after host supplies recurring schedule/Teams configuration.
+
+
+## Study pages update
+Use Notebook (#studio) for new studies. Guest changes are temporary. Local profiles use Web Crypto AES-GCM with a random IV and PBKDF2-SHA256 (600,000 iterations, random salt). The local profile name is visible in browser storage. Sign out on shared computers. No recovery without the password. Download backups regularly and restore under a new name. Old plain-text notes remain separate. Links between verses follow reflow. Ink is stored as relative horizontal and absolute vertical coordinates and can shift when the layout changes.
+
+Online mode is disabled. For a dedicated Supabase project, apply tools/studies.sql, configure auth redirects and email confirmation, set cloud to the project origin and publishable to the public key in desk.js, and add only that origin to library.html connect-src. Never publish privileged keys. Verify separate users, confirmation, session expiration and conflicting saves before enabling. A login password change requires re-encryption. Online mode does not yet implement automatic token refresh.
