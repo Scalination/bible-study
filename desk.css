@@ -9,3 +9,21 @@ body{background:var(--base)}.top{padding:13px 24px}#theme{margin-left:auto;backg
 .night :is(a:not(.brand,.back),summary,.script-link,.verse-number,.remove,.more){color:var(--link)}.night :is(input,select,textarea,.standard,.theology,.word-chip,.board,.note,.notebook,.ref-grid button,.keep,.dismiss){background-color:var(--panel);color:var(--ink);border-color:var(--line)}.night :is(.primary,.volume:hover,.volume[aria-current]){background:var(--accent);color:#fff;border-color:#508069}.night :is(.secondary:hover,.verserow.selected,.tabs button.active,.tabs button:hover,.verse-number:hover,.more:hover){background:var(--soft)}.night :is(.sheet,.verserow,.secondary,.chapter-controls button){border-color:var(--line)}.night :is(.c0,.c1,.c2,.c3){color:#17231c}.night .c4{color:inherit}.night .sheet textarea{background:var(--panel);color:var(--pencil)}.night #studyName{background:transparent;color:var(--ink)}.night .top{background:#0e1916}
 @media(max-width:1059px){nav button{padding:10px}.navicon{width:auto;font-size:17px}.top{gap:8px;padding:10px}.top .back{margin-left:auto}.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}}
 @media(max-width:620px){#bible .pagehead{align-items:start;flex-direction:column;padding:18px}.books-grid{grid-template-columns:1fr 1fr}.pagehead h1{font-size:34px}.top .brand small{display:none}.brand{font-size:10px}.top .mark{display:none}#theme,#account{font-size:12px;padding:6px 9px}.tools [data-tool]{padding:7px 9px}.tools button{min-height:34px}.folio{display:none}}
+
+.book-key{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}.key-item{display:flex;align-items:center;gap:8px;padding:7px 11px;font:600 12px var(--sans);border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink)}.key-item:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--stripe)}.key-item[aria-pressed=true]{outline:2px solid var(--stripe)}
+[data-shelf="0"],[data-shelf="8"]{--stripe:#539678}[data-shelf="1"],[data-shelf="5"]{--stripe:#ce7953}[data-shelf="2"],[data-shelf="7"]{--stripe:#c69e37}[data-shelf="3"],[data-shelf="6"]{--stripe:#598cc3}[data-shelf="4"],[data-shelf="9"]{--stripe:#ac78bd}
+#book-groups .volume[data-shelf]{border-left-color:var(--stripe)}
+#reading-style{gap:5px}#reading-style button{padding:8px 10px}
+#passage:is([data-style=reader],[data-style=compact]) #verse-list{font:20px/1.78 var(--serif);padding:12px 0}
+#passage:not([data-style=study]) .verserow{display:inline;white-space:normal;border:0;padding:0;font:inherit;cursor:pointer}
+#passage:not([data-style=study]) .verserow>div:not(.parallel){display:inline}
+#passage:not([data-style=study]) .verserow>.more,#passage[data-style=reader] :is(.verse-number,#selected-verse,#passage-title){display:none}
+#passage[data-style=reader] .verserow.selected{background:none}
+#passage:not([data-style=study]) .verserow:hover{background:var(--soft)}
+#passage[data-style=compact] .verse-number{display:inline;height:auto;vertical-align:super;padding:0 3px;font-size:11px;color:var(--gold)}
+#passage[data-style=compact] #verse-list:not(.paired){columns:2 245px;column-gap:24px;column-rule:1px solid var(--line)}
+#passage:not([data-style=study]) .paired .verserow{display:flex;align-items:start;margin-bottom:8px}
+.paired .parallel{flex:1;min-width:0}.prose{white-space:normal;font:19px/1.6 var(--serif)}
+#insert-version,#insert-layout{flex:0 1 195px;min-width:128px}
+.port{position:absolute;top:50%;transform:translateY(-50%);border-radius:50%;border:2px solid var(--paper);width:16px;height:16px;padding:0;background:#c68b3d;box-shadow:0 0 0 1px #ad793c;cursor:crosshair;touch-action:none}.port.left{left:-8px}.port.right{right:-8px}.port:hover{background:#4d9aad;box-shadow:0 0 0 5px #559bb544}
+#featured .card{gap:7px}#featured .tag{line-height:1.6}#doctrine-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:12px;align-items:start}#doctrine-list .theology{margin:0}#doctrine-list .view-grid{grid-template-columns:1fr}#doctrine-list h2{font-size:23px}

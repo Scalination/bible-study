@@ -595,6 +595,734 @@ window.ThresholdLibrary={
           "Several distinct approaches exist; all claims must be evaluated individually."
         ]
       ]
+    },
+    {
+      "topic": "Church & ministry",
+      "title": "Baptism and its recipients",
+      "refs": [
+        "Acts 2:38-41",
+        "Colossians 2:11-12"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Acts%202%3A38-41%3B%20Colossians%202%3A11-12&version=KJV"
+      ],
+      "views": [
+        [
+          "Believer baptism",
+          "Study perspective",
+          "Baptism follows a personal confession of faith.",
+          "Acts 2:38-41",
+          "Who receives the promise and who receives the sign?"
+        ],
+        [
+          "Infant baptism",
+          "Study perspective",
+          "Children of believers receive the covenant sign before personal profession.",
+          "Colossians 2:11-12",
+          "Who receives the promise and who receives the sign?"
+        ]
+      ]
+    },
+    {
+      "topic": "Church & ministry",
+      "title": "The Lord’s Supper",
+      "refs": [
+        "1 Corinthians 11:23-29",
+        "1 Corinthians 10:16-17"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=1%20Corinthians%2011%3A23-29%3B%201%20Corinthians%2010%3A16-17&version=KJV"
+      ],
+      "views": [
+        [
+          "Memorial",
+          "Study perspective",
+          "The meal recalls and proclaims Christ’s death.",
+          "1 Corinthians 11:23-29",
+          "What does participation add to remembrance?"
+        ],
+        [
+          "Real presence",
+          "Study perspective",
+          "Christ gives himself to believers in the meal. Traditions differ on how.",
+          "1 Corinthians 10:16-17",
+          "What does participation add to remembrance?"
+        ]
+      ]
+    },
+    {
+      "topic": "Church & ministry",
+      "title": "Church government",
+      "refs": [
+        "Acts 14:23",
+        "Acts 15:1-29"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Acts%2014%3A23%3B%20Acts%2015%3A1-29&version=KJV"
+      ],
+      "views": [
+        [
+          "Local autonomy",
+          "Study perspective",
+          "Each congregation governs its affairs with its own leaders.",
+          "Acts 14:23",
+          "Was the Jerusalem council a unique apostolic event or a pattern?"
+        ],
+        [
+          "Council oversight",
+          "Study perspective",
+          "Elders from multiple congregations exercise shared oversight.",
+          "Acts 15:1-29",
+          "Was the Jerusalem council a unique apostolic event or a pattern?"
+        ]
+      ]
+    },
+    {
+      "topic": "Church & ministry",
+      "title": "Sabbath and Sunday",
+      "refs": [
+        "Romans 14:5-6",
+        "Exodus 20:8-11"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Romans%2014%3A5-6%3B%20Exodus%2020%3A8-11&version=KJV"
+      ],
+      "views": [
+        [
+          "Christian Sabbath",
+          "Study perspective",
+          "The command to rest continues in first-day worship.",
+          "Romans 14:5-6",
+          "How does Paul distinguish conscience from command?"
+        ],
+        [
+          "Freedom of days",
+          "Study perspective",
+          "Weekly worship continues without a binding Sabbath calendar.",
+          "Exodus 20:8-11",
+          "How does Paul distinguish conscience from command?"
+        ]
+      ]
+    },
+    {
+      "topic": "Church & ministry",
+      "title": "Anointing and healing",
+      "refs": [
+        "James 5:13-18",
+        "2 Corinthians 12:7-10"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=James%205%3A13-18%3B%202%20Corinthians%2012%3A7-10&version=KJV"
+      ],
+      "views": [
+        [
+          "Prayer for physical recovery",
+          "Study perspective",
+          "Elders anoint and pray expectantly for bodily healing.",
+          "James 5:13-18",
+          "How should a church care for someone whose illness continues?"
+        ],
+        [
+          "Whole-person restoration",
+          "Study perspective",
+          "The context includes confession and forgiveness as well as illness.",
+          "2 Corinthians 12:7-10",
+          "How should a church care for someone whose illness continues?"
+        ]
+      ]
+    },
+    {
+      "topic": "Jesus & salvation",
+      "title": "Election",
+      "refs": [
+        "Ephesians 1:3-14",
+        "Romans 8:28-30"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Ephesians%201%3A3-14%3B%20Romans%208%3A28-30&version=KJV"
+      ],
+      "views": [
+        [
+          "Unconditional election",
+          "Study perspective",
+          "God chooses individuals apart from foreseen faith.",
+          "Ephesians 1:3-14",
+          "What does Paul mean by foreknowledge?"
+        ],
+        [
+          "Conditional election",
+          "Study perspective",
+          "God’s choice takes account of foreknown faith in Christ.",
+          "Romans 8:28-30",
+          "What does Paul mean by foreknowledge?"
+        ]
+      ]
+    },
+    {
+      "topic": "Jesus & salvation",
+      "title": "Grace and human response",
+      "refs": [
+        "John 6:37-45",
+        "Acts 7:51"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=John%206%3A37-45%3B%20Acts%207%3A51&version=KJV"
+      ],
+      "views": [
+        [
+          "Effectual calling",
+          "Study perspective",
+          "God’s inward call brings the elect to faith.",
+          "John 6:37-45",
+          "Are these passages describing the same kind of calling?"
+        ],
+        [
+          "Resistible grace",
+          "Study perspective",
+          "Grace enables a response which people may refuse.",
+          "Acts 7:51",
+          "Are these passages describing the same kind of calling?"
+        ]
+      ]
+    },
+    {
+      "topic": "Jesus & salvation",
+      "title": "Faith and works",
+      "refs": [
+        "Romans 3:21-28",
+        "James 2:14-26"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Romans%203%3A21-28%3B%20James%202%3A14-26&version=KJV"
+      ],
+      "views": [
+        [
+          "Works as evidence",
+          "Study perspective",
+          "Works demonstrate a living faith and its fruit.",
+          "Romans 3:21-28",
+          "How does each writer use the word justify?"
+        ],
+        [
+          "Faith formed by love",
+          "Study perspective",
+          "Grace transforms the believer and expresses itself through obedience.",
+          "James 2:14-26",
+          "How does each writer use the word justify?"
+        ]
+      ]
+    },
+    {
+      "topic": "Jesus & salvation",
+      "title": "Extent of the atonement",
+      "refs": [
+        "John 10:11-16",
+        "1 John 2:1-2"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=John%2010%3A11-16%3B%201%20John%202%3A1-2&version=KJV"
+      ],
+      "views": [
+        [
+          "Particular redemption",
+          "Study perspective",
+          "Christ’s death secures redemption specifically for his people.",
+          "John 10:11-16",
+          "How do the sheep and the world function in their contexts?"
+        ],
+        [
+          "Universal provision",
+          "Study perspective",
+          "Christ died for all, with redemption applied through faith.",
+          "1 John 2:1-2",
+          "How do the sheep and the world function in their contexts?"
+        ]
+      ]
+    },
+    {
+      "topic": "Jesus & salvation",
+      "title": "Union with Christ",
+      "refs": [
+        "Romans 6:1-11",
+        "Galatians 2:19-21"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Romans%206%3A1-11%3B%20Galatians%202%3A19-21&version=KJV"
+      ],
+      "views": [
+        [
+          "Representative emphasis",
+          "Study perspective",
+          "Christ acts on behalf of his people in death and resurrection.",
+          "Romans 6:1-11",
+          "How do the two emphases complement each other?"
+        ],
+        [
+          "Participatory emphasis",
+          "Study perspective",
+          "Believers share in his life through the Spirit.",
+          "Galatians 2:19-21",
+          "How do the two emphases complement each other?"
+        ]
+      ]
+    },
+    {
+      "topic": "God & Trinity",
+      "title": "Providence and freedom",
+      "refs": [
+        "Genesis 50:15-21",
+        "Deuteronomy 30:15-20"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Genesis%2050%3A15-21%3B%20Deuteronomy%2030%3A15-20&version=KJV"
+      ],
+      "views": [
+        [
+          "Compatibilism",
+          "Study perspective",
+          "God’s sovereignty and willing human choices can coexist under divine determination.",
+          "Genesis 50:15-21",
+          "How can one event involve different intentions?"
+        ],
+        [
+          "Libertarian freedom",
+          "Study perspective",
+          "A person can genuinely choose otherwise under God’s providence.",
+          "Deuteronomy 30:15-20",
+          "How can one event involve different intentions?"
+        ]
+      ]
+    },
+    {
+      "topic": "God & Trinity",
+      "title": "Divine foreknowledge",
+      "refs": [
+        "Isaiah 46:9-11",
+        "1 Samuel 23:9-13"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Isaiah%2046%3A9-11%3B%201%20Samuel%2023%3A9-13&version=KJV"
+      ],
+      "views": [
+        [
+          "Simple foreknowledge",
+          "Study perspective",
+          "God knows future choices without that knowledge causing them.",
+          "Isaiah 46:9-11",
+          "What does God reveal about a choice that never happens?"
+        ],
+        [
+          "Middle knowledge",
+          "Study perspective",
+          "God knows what free creatures would do in every possible circumstance.",
+          "1 Samuel 23:9-13",
+          "What does God reveal about a choice that never happens?"
+        ]
+      ]
+    },
+    {
+      "topic": "God & Trinity",
+      "title": "The Spirit and baptism",
+      "refs": [
+        "1 Corinthians 12:12-13",
+        "Acts 8:14-17"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=1%20Corinthians%2012%3A12-13%3B%20Acts%208%3A14-17&version=KJV"
+      ],
+      "views": [
+        [
+          "At conversion",
+          "Study perspective",
+          "The Spirit unites every believer to Christ on coming to faith.",
+          "1 Corinthians 12:12-13",
+          "How does a narrative relate to a teaching addressed to a whole church?"
+        ],
+        [
+          "Subsequent empowerment",
+          "Study perspective",
+          "A distinct experience equips believers for witness after conversion.",
+          "Acts 8:14-17",
+          "How does a narrative relate to a teaching addressed to a whole church?"
+        ]
+      ]
+    },
+    {
+      "topic": "Bible & apologetics",
+      "title": "Scripture and tradition",
+      "refs": [
+        "2 Timothy 3:14-17",
+        "2 Thessalonians 2:15"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=2%20Timothy%203%3A14-17%3B%202%20Thessalonians%202%3A15&version=KJV"
+      ],
+      "views": [
+        [
+          "Scripture as final norm",
+          "Study perspective",
+          "Inherited teaching is tested against Scripture as the supreme rule.",
+          "2 Timothy 3:14-17",
+          "How is apostolic teaching identified today?"
+        ],
+        [
+          "Scripture within apostolic tradition",
+          "Study perspective",
+          "Written and transmitted apostolic teaching are received together in the church.",
+          "2 Thessalonians 2:15",
+          "How is apostolic teaching identified today?"
+        ]
+      ]
+    },
+    {
+      "topic": "Bible & apologetics",
+      "title": "Reading Old Testament prophecy",
+      "refs": [
+        "Isaiah 7:10-17",
+        "Matthew 1:18-25"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Isaiah%207%3A10-17%3B%20Matthew%201%3A18-25&version=KJV"
+      ],
+      "views": [
+        [
+          "Direct prediction",
+          "Study perspective",
+          "The prophecy points directly to the Messiah.",
+          "Isaiah 7:10-17",
+          "What would the sign have meant to Ahaz?"
+        ],
+        [
+          "Typological fulfillment",
+          "Study perspective",
+          "An earlier sign anticipates a greater fulfillment in Christ.",
+          "Matthew 1:18-25",
+          "What would the sign have meant to Ahaz?"
+        ]
+      ]
+    },
+    {
+      "topic": "Bible & apologetics",
+      "title": "Israel and the church",
+      "refs": [
+        "Romans 11:17-32",
+        "Galatians 3:26-29"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Romans%2011%3A17-32%3B%20Galatians%203%3A26-29&version=KJV"
+      ],
+      "views": [
+        [
+          "Covenant continuity",
+          "Study perspective",
+          "The church shares the promises of Abraham through Christ.",
+          "Romans 11:17-32",
+          "What does the olive tree represent?"
+        ],
+        [
+          "Distinct national promises",
+          "Study perspective",
+          "Israel retains particular national promises alongside the church’s blessings.",
+          "Galatians 3:26-29",
+          "What does the olive tree represent?"
+        ]
+      ]
+    },
+    {
+      "topic": "Prophecy & end times",
+      "title": "The gathering of believers",
+      "refs": [
+        "1 Thessalonians 4:13-18",
+        "Matthew 24:29-31"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=1%20Thessalonians%204%3A13-18%3B%20Matthew%2024%3A29-31&version=KJV"
+      ],
+      "views": [
+        [
+          "Pretribulation",
+          "Study perspective",
+          "The church is gathered before the final tribulation.",
+          "1 Thessalonians 4:13-18",
+          "Which events are explicitly put in sequence?"
+        ],
+        [
+          "Posttribulation",
+          "Study perspective",
+          "Believers meet Christ at his public return after tribulation.",
+          "Matthew 24:29-31",
+          "Which events are explicitly put in sequence?"
+        ]
+      ]
+    },
+    {
+      "topic": "Prophecy & end times",
+      "title": "The Olivet discourse",
+      "refs": [
+        "Matthew 24:1-35",
+        "Luke 21:20-28"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Matthew%2024%3A1-35%3B%20Luke%2021%3A20-28&version=KJV"
+      ],
+      "views": [
+        [
+          "First-century emphasis",
+          "Study perspective",
+          "Much of the discourse concerns Jerusalem’s destruction.",
+          "Matthew 24:1-35",
+          "Where, if anywhere, does the time horizon shift?"
+        ],
+        [
+          "Future emphasis",
+          "Study perspective",
+          "Much of the discourse anticipates events preceding Christ’s return.",
+          "Luke 21:20-28",
+          "Where, if anywhere, does the time horizon shift?"
+        ]
+      ]
+    },
+    {
+      "topic": "Prophecy & end times",
+      "title": "Final judgment",
+      "refs": [
+        "Matthew 25:31-46",
+        "Revelation 20:11-15"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Matthew%2025%3A31-46%3B%20Revelation%2020%3A11-15&version=KJV"
+      ],
+      "views": [
+        [
+          "Eternal conscious punishment",
+          "Study perspective",
+          "The judgment involves ongoing conscious punishment.",
+          "Matthew 25:31-46",
+          "Does eternal describe the experience or its irreversible result?"
+        ],
+        [
+          "Conditional immortality",
+          "Study perspective",
+          "Final destruction ends the life of the unredeemed.",
+          "Revelation 20:11-15",
+          "Does eternal describe the experience or its irreversible result?"
+        ]
+      ]
+    },
+    {
+      "topic": "Prophecy & end times",
+      "title": "New heavens and earth",
+      "refs": [
+        "2 Peter 3:10-13",
+        "Revelation 21:1-5"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=2%20Peter%203%3A10-13%3B%20Revelation%2021%3A1-5&version=KJV"
+      ],
+      "views": [
+        [
+          "Renewal",
+          "Study perspective",
+          "God purifies and transforms the existing creation.",
+          "2 Peter 3:10-13",
+          "What remains continuous through judgment?"
+        ],
+        [
+          "Replacement",
+          "Study perspective",
+          "The present order passes away and God creates anew.",
+          "Revelation 21:1-5",
+          "What remains continuous through judgment?"
+        ]
+      ]
+    },
+    {
+      "topic": "Christian life",
+      "title": "War and peacemaking",
+      "refs": [
+        "Matthew 5:38-48",
+        "Romans 13:1-7"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Matthew%205%3A38-48%3B%20Romans%2013%3A1-7&version=KJV"
+      ],
+      "views": [
+        [
+          "Christian pacifism",
+          "Study perspective",
+          "Enemy love rules out participation in lethal violence.",
+          "Matthew 5:38-48",
+          "How does personal conduct relate to public office?"
+        ],
+        [
+          "Just war",
+          "Study perspective",
+          "Public authorities may use force under strict moral conditions.",
+          "Romans 13:1-7",
+          "How does personal conduct relate to public office?"
+        ]
+      ]
+    },
+    {
+      "topic": "Christian life",
+      "title": "Food and conscience",
+      "refs": [
+        "1 Corinthians 8:1-13",
+        "Romans 14:13-23"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=1%20Corinthians%208%3A1-13%3B%20Romans%2014%3A13-23&version=KJV"
+      ],
+      "views": [
+        [
+          "Liberty",
+          "Study perspective",
+          "Food is morally neutral outside participation in idolatry.",
+          "1 Corinthians 8:1-13",
+          "When does exercising freedom cause another person to stumble?"
+        ],
+        [
+          "Voluntary restraint",
+          "Study perspective",
+          "Love can lead believers to surrender a permitted liberty.",
+          "Romans 14:13-23",
+          "When does exercising freedom cause another person to stumble?"
+        ]
+      ]
+    },
+    {
+      "topic": "Christian life",
+      "title": "Giving and tithing",
+      "refs": [
+        "Malachi 3:8-12",
+        "2 Corinthians 9:6-11"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Malachi%203%3A8-12%3B%202%20Corinthians%209%3A6-11&version=KJV"
+      ],
+      "views": [
+        [
+          "Continuing tithe",
+          "Study perspective",
+          "A tenth remains a guiding baseline for giving.",
+          "Malachi 3:8-12",
+          "Who is addressed and under which covenant?"
+        ],
+        [
+          "Proportionate generosity",
+          "Study perspective",
+          "Giving is voluntary and responsive to means without a fixed percentage.",
+          "2 Corinthians 9:6-11",
+          "Who is addressed and under which covenant?"
+        ]
+      ]
+    },
+    {
+      "topic": "Marriage & family",
+      "title": "Divorce and remarriage",
+      "refs": [
+        "Matthew 19:3-12",
+        "1 Corinthians 7:10-16"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Matthew%2019%3A3-12%3B%201%20Corinthians%207%3A10-16&version=KJV"
+      ],
+      "views": [
+        [
+          "Limited exceptions",
+          "Study perspective",
+          "Specified breaches can permit divorce and remarriage.",
+          "Matthew 19:3-12",
+          "How do the exception clause and abandonment language function?"
+        ],
+        [
+          "Permanence view",
+          "Study perspective",
+          "Separation may occur while the marriage bond continues.",
+          "1 Corinthians 7:10-16",
+          "How do the exception clause and abandonment language function?"
+        ]
+      ]
+    },
+    {
+      "topic": "Prayer & suffering",
+      "title": "Petition and God’s will",
+      "refs": [
+        "Matthew 6:5-13",
+        "Exodus 32:7-14"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Matthew%206%3A5-13%3B%20Exodus%2032%3A7-14&version=KJV"
+      ],
+      "views": [
+        [
+          "Ordained means",
+          "Study perspective",
+          "God includes prayer as a means of accomplishing his purposes.",
+          "Matthew 6:5-13",
+          "How does the passage describe the effect of prayer?"
+        ],
+        [
+          "Relational response",
+          "Study perspective",
+          "God genuinely responds to intercession in unfolding history.",
+          "Exodus 32:7-14",
+          "How does the passage describe the effect of prayer?"
+        ]
+      ]
+    },
+    {
+      "topic": "Creation & origins",
+      "title": "The image of God",
+      "refs": [
+        "Genesis 1:26-28",
+        "James 3:7-10"
+      ],
+      "source": [
+        "Compare passages in context",
+        "https://www.biblegateway.com/passage/?search=Genesis%201%3A26-28%3B%20James%203%3A7-10&version=KJV"
+      ],
+      "views": [
+        [
+          "Royal vocation",
+          "Study perspective",
+          "Humanity represents God in caring for creation.",
+          "Genesis 1:26-28",
+          "How does bearing God’s image shape treatment of others?"
+        ],
+        [
+          "Relational likeness",
+          "Study perspective",
+          "Humanity reflects God through personal relationships and moral capacities.",
+          "James 3:7-10",
+          "How does bearing God’s image shape treatment of others?"
+        ]
+      ]
     }
   ],
   "sources": [
@@ -731,6 +1459,61 @@ window.ThresholdLibrary={
       "Keil & Delitzsch",
       "https://crosswire.org/sword/modules/ModInfo.jsp?modName=KD",
       "Old Testament historical and philological notes"
+    ]
+  ],
+  "guides": [
+    [
+      "BibleThinker · Mike Winger",
+      "https://biblethinker.org/",
+      "Teaching series and biblical Q&A"
+    ],
+    [
+      "BibleProject",
+      "https://bibleproject.com/explore/book-overviews/",
+      "Visual introductions to biblical books"
+    ],
+    [
+      "The Spurgeon Library",
+      "https://www.spurgeon.org/",
+      "Historical sermons"
+    ],
+    [
+      "STEP Bible",
+      "https://www.stepbible.org/",
+      "Original-language research"
+    ],
+    [
+      "Enduring Word",
+      "https://enduringword.com/bible-commentary/",
+      "Verse-by-verse teaching"
+    ],
+    [
+      "Christian Classics Ethereal Library",
+      "https://ccel.org/",
+      "Historical Christian writings"
+    ]
+  ],
+  "reviews": [
+    [
+      "Benny Hinn",
+      "https://biblethinker.org/the-victims-of-benny-hinn-30-years-of-spiritual-deception/",
+      "Mike Winger’s investigation",
+      "What evidence would establish a healing claim? How should a ministry handle money and spiritual authority?",
+      "1 Timothy 6:3-10"
+    ],
+    [
+      "Shawn Bolz and Bethel leadership",
+      "https://www.bethel.com/news/an-important-letter-from-bill-kris-and-dann-on-behalf-of-bethel-leadership",
+      "Bethel leadership’s public response",
+      "Bethel’s leaders acknowledge shortcomings in discipline and communication. What should a church do when a prophetic claim is challenged?",
+      "1 Corinthians 14:29"
+    ],
+    [
+      "Evaluating prophetic claims",
+      "https://biblethinker.org/exposing-false-prophets-cover-up-culture/",
+      "Mike Winger’s review series",
+      "Distinguish documented words, allegations and a reviewer’s conclusions. What would change your assessment?",
+      "1 Thessalonians 5:19-22"
     ]
   ]
 };
