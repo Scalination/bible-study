@@ -71,7 +71,7 @@ function rowItem(row){let ref=books[current.id].name+' '+current.chapter+':'+row
 function insert(items){
  if(items.length>1&&['reader','compact'].includes(items[0].style)){
  let first=items[0],last=items.at(-1),r=parseRef(first.ref);r.end=parseRef(last.ref).start;
- let parts=items.map(t=>({ref:t.ref,text:(first.style==='compact'?String(parseRef(t.ref).start).replace(/\d/g,n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])+' ':'')+t.text.trim()}));items=[{...first,ref:refText(r),parts,text:parts.map(x=>x.text).join(' '),width:540}]
+ let parts=items.map(t=>({ref:t.ref,text:(first.style==='compact'?String(parseRef(t.ref).start).replace(/\d/g,n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])+' ':'')+t.text.trim()}));items=[{...first,ref:refText(r),parts,text:parts.map(x=>x.text).join(' '),width:Math.min(540,Math.max(235,document.documentElement.clientWidth-100))}]
  }
  let p=currentPage();for(let it of items)p.items.push({...it,id:uid(),note:it.note||'',marks:it.marks||[]});tool='Select';navigate('studio');changed();requestAnimationFrame(()=>$('s'+p.items.at(-1)?.id)?.scrollIntoView({block:'nearest',inline:'nearest'}))}
 function clip(){let rows=[...document.querySelectorAll('.verserow')].filter(r=>!current.start||+r.dataset.verse>=current.start&&+r.dataset.verse<=(current.end||current.start));if(rows.length)insert(rows.map(rowItem));else flash('Open a valid passage first.')}
@@ -89,7 +89,7 @@ window.verseMenu=row=>menu(rowItem(row),false);
 $('verse-list').oncontextmenu=e=>{let r=e.target.closest('.verserow');if(r){e.preventDefault();window.verseMenu(r)}};
 function heading(it){return it.style==='reader'?it.version:it.ref+' · '+it.version}
 function formatted(it,body){if(it.style==='reader'||it.style==='compact')body.classList.add('prose');let codes=Array(it.text.length).fill(4);for(let [a,b,c] of it.marks)codes.fill(c,a,b);for(let i=0,j;i<codes.length;i=j){j=i+1;while(j<codes.length&&codes[j]===codes[i])j++;body.append(E('span',it.text.slice(i,j),'c'+codes[i]))}}
-function highlight(i){let sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return flash('Select words in a notebook verse first.');let r=sel.getRangeAt(0),block=r.startContainer.parentElement.closest('.quote');if(!block||!block.contains(r.endContainer))return flash('Select text within one verse.');let pre=r.cloneRange();pre.selectNodeContents(block);pre.setEnd(r.startContainer,r.startOffset);let a=pre.toString().length;let item=currentPage().items.find(t=>t.id===block.dataset.item);item.marks.push([a,a+r.toString().length,i]);changed()}
+function highlight(i){if(chosen?.isConnected&&chosen.contains(getSelection().anchorNode)){document.execCommand('hiliteColor',false,['#e5b344','#70b898','#e28e9c','#70b5df','transparent'][i]);chosen.oninput();return}let sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return flash('Select words in a notebook verse first.');let r=sel.getRangeAt(0),block=r.startContainer.parentElement.closest('.quote');if(!block||!block.contains(r.endContainer))return flash('Select text within one verse.');let pre=r.cloneRange();pre.selectNodeContents(block);pre.setEnd(r.startContainer,r.startOffset);let a=pre.toString().length;let item=currentPage().items.find(t=>t.id===block.dataset.item);item.marks.push([a,a+r.toString().length,i]);changed()}
 const places=new WeakMap();
 let tool='Select',pen='#cf7041';
 function freePage(p,root,top,title,entry,tools){
@@ -143,30 +143,28 @@ function freePage(p,root,top,title,entry,tools){
  world.style.width=w+'px';world.style.height=h+'px';paint()
  }
  function block(it){
- let node=E('article',null,'floating'),grip=B('⠿  '+(it.ref?heading(it):'Text'),()=>{},'grip'),note=E('textarea'),head=bar(grip);
- objects.set(it.id,node);node.id='s'+it.id;node.style.left=it.pos[0]+'px';node.style.top=it.pos[1]+'px';node.style.width=(it.width||310)+'px';
+ let node=E('article',null,'floating'),grip=B('',()=>{},'grip'),note=editor(it,resize),head=bar(grip);grip.ariaLabel='Move card';if(it.ref)node.setAttribute('aria-label',it.ref);
+ objects.set(it.id,node);node.id='s'+it.id;node.style.left=it.pos[0]+'px';node.style.top=it.pos[1]+'px';node.style.width=(it.width||Math.min(310,Math.max(230,(view.clientWidth||document.documentElement.clientWidth)-64)))+'px';
  grip.title='Drag to move · arrow keys to nudge';grip.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();move(it.pos[0]+(e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0),it.pos[1]+(e.key==='ArrowDown'?10:e.key==='ArrowUp'?-10:0));resize();save()};
  function move(x,y){it.pos=[Math.max(0,x),Math.max(0,y)];node.style.left=it.pos[0]+'px';node.style.top=it.pos[1]+'px';paint()}
  let offset;
  grip.onpointerdown=e=>{if(e.button)return;let [x,y]=point(e);offset=[x-it.pos[0],y-it.pos[1]];grip.setPointerCapture(e.pointerId);node.classList.add('dragging')};
  grip.onpointermove=e=>{if(grip.hasPointerCapture(e.pointerId)){let [x,y]=point(e);move(x-offset[0],y-offset[1])}};
  grip.onlostpointercapture=()=>{node.classList.remove('dragging');resize();save()};
- node.append(head,port(it,'left'),port(it,'right'));
+ node.append(head,port(it,'left'),port(it,'right'));if(it.ref)node.append(E('small',heading(it),'citation'))
  if(it.ref){let q=E('div',null,'quote');q.dataset.item=it.id;formatted(it,q);node.append(q);q.oncontextmenu=e=>{e.preventDefault();menu(it,true)};head.append(B('•••',()=>menu(it,true),'more'))}
  head.append(B('×',()=>{if(!confirm('Remove this card?'))return;p.items=p.items.filter(x=>x!==it);if(p.edges)p.edges=p.edges.filter(x=>x.from!==it.id&&x.to!==it.id);for(let x of p.items)if(x.to===it.id)delete x.to;linkFrom=null;changed()},'remove'));
- note.id='n'+it.id;note.rows=it.ref?1:3;note.placeholder=it.ref?'Add a note…':'Write here…';note.value=it.note;
- function fit(){note.style.height='auto';note.style.height=note.scrollHeight+4+'px'}
- note.oninput=()=>{it.note=note.value;fit();resize();save()};node.append(note);world.append(node);fit();
- const handle=B('◢',()=>{},'sizer');handle.title='Resize width';node.append(handle);handle.onpointerdown=e=>handle.setPointerCapture(e.pointerId);handle.onpointermove=e=>{if(handle.hasPointerCapture(e.pointerId)){it.width=Math.max(230,Math.min(1100,point(e)[0]-it.pos[0]));node.style.width=it.width+'px';fit();paint()}};handle.onlostpointercapture=()=>{resize();save()}
+ node.append(note);world.append(node);
+ const handle=B('◢',()=>{},'sizer');handle.title='Resize width';node.append(handle);handle.onpointerdown=e=>handle.setPointerCapture(e.pointerId);handle.onpointermove=e=>{if(handle.hasPointerCapture(e.pointerId)){it.width=Math.max(230,Math.min(1100,point(e)[0]-it.pos[0]));node.style.width=it.width+'px';resize()}};handle.onlostpointercapture=()=>{resize();save()}
  }
  for(let name of ['Select','Text','Pen','Circle','Square','Rectangle','Line','Erase']){let b=B(name,()=>mode(name));b.dataset.tool=name;actions.append(b)}
  let color=E('input');color.type='color';color.value=pen;color.ariaLabel='Drawing color';color.oninput=()=>pen=color.value;
  actions.append(color,B('Undo drawing',()=>{if(p.art.length){p.art.pop();paint();save()}}),B('Home',()=>view.scrollTo(0,0)));
  tools.replaceChildren(...Array.from(tools.children).slice(0,5));tools.append(B('＋ Text',()=>{let x=view.scrollLeft+36,y=view.scrollTop+36;while(p.items.some(i=>Math.abs(i.pos[0]-x)<30&&Math.abs(i.pos[1]-y)<30)){x+=32;y+=48}addText(x,y)}));
- root.replaceChildren(top,title,entry,actions,tools,hint,view);mode(tool);
+ root.replaceChildren(top,title,entry,formatBar(),actions,tools,hint,view);mode(tool);
  
  let y=28;
- for(let it of p.items){it.pos??=[28,y];block(it);y=Math.max(y,it.pos[1]+(objects.get(it.id).offsetHeight||200)+22)}
+ for(let it of p.items){it.pos??=[22,y];block(it);y=Math.max(y,it.pos[1]+(objects.get(it.id).offsetHeight||200)+22)}
  view.onscroll=()=>{places.set(p,[view.scrollLeft,view.scrollTop]);paint()};
  world.ondblclick=e=>{if(e.target===world&&tool==='Select')addText(...point(e))};
  surface.onpointerdown=e=>{if(!e.isPrimary||e.button)return;let [x,y]=point(e);
@@ -175,12 +173,64 @@ function freePage(p,root,top,title,entry,tools){
  surface.setPointerCapture(e.pointerId);active={kind:tool,color:pen,pts:[[x,y]]};p.art.push(active);dirty=true;paint()};
  surface.onpointermove=e=>{if(active&&surface.hasPointerCapture(e.pointerId)){if(active.kind==='Pen')active.pts.push(point(e));else active.pts[1]=point(e);paint()}};
  surface.onlostpointercapture=()=>{active=null;resize();save()};
- view.repaint=()=>{if(!view.clientWidth)return;for(let n of objects.values()){let t=n.querySelector('textarea');t.style.height='auto';t.style.height=t.scrollHeight+4+'px'}resize()};observer.observe(view);resize();view.scrollTo(...saved);requestAnimationFrame(paint)
+ view.repaint=resize;observer.observe(view);resize();view.scrollTo(...saved);requestAnimationFrame(paint)
 }
 
 $('reading-style').addEventListener('click',()=>{if($('insert-layout'))$('insert-layout').value=readingStyle});
 new MutationObserver(()=>{let picker=$('insert-version');if(!picker)return;let v=picker.value;picker.replaceChildren(...[...$('translation').options].map(o=>o.cloneNode(true)));picker.value=v}).observe($('translation'),{childList:true});
-function studio(){
+let chosen=null,kept=null;
+const tags=new Set('B I U STRIKE S STRONG EM BR DIV P UL OL LI FONT SPAN SUB SUP H2 H3 BLOCKQUOTE'.split(' '));
+const faces=['Georgia','Arial','Verdana','Times New Roman','Courier New','Trebuchet MS'];
+function pack(n){
+ if(n.nodeType===3)return n.data;
+ if(!tags.has(n.tagName))return n.textContent;
+ return [n.tagName,n.getAttribute('face'),n.getAttribute('size'),n.getAttribute('color')||n.style.color,n.style.textAlign||n.getAttribute('align'),Array.from(n.childNodes,pack),n.style.fontWeight,n.style.fontStyle,n.style.textDecorationLine,n.style.backgroundColor,n.style.fontFamily,n.style.fontSize]
+}
+function unpack(v){
+ if(typeof v==='string')return document.createTextNode(v);
+ if(!Array.isArray(v)||!tags.has(v[0]))return document.createTextNode('');
+ let [tag,face,size,color,align,kids,weight,slant,deco,bg,family,fs]=v,n=E(tag.toLowerCase());
+ if(tag==='FONT'&&faces.includes(face))n.face=face;
+ if(tag==='FONT'&&/^[1-7]$/.test(size))n.size=size;
+ if(color)n.style.color=color;if(align)n.style.textAlign=align;
+ if(weight)n.style.fontWeight=weight;if(slant)n.style.fontStyle=slant;if(deco)n.style.textDecorationLine=deco;
+ if(bg)n.style.backgroundColor=bg;if(family)n.style.fontFamily=family;if(fs)n.style.fontSize=fs;
+ for(let c of kids||[])n.append(unpack(c));return n
+}
+function remember(){
+ const sel=getSelection();if(!sel.rangeCount)return;
+ const r=sel.getRangeAt(0),node=r.commonAncestorContainer,editor=(node.nodeType===1?node:node.parentElement)?.closest('.rich');
+ if(editor){chosen=editor;kept=r.cloneRange()}
+}
+document.addEventListener('selectionchange',remember);
+function editor(it,resize){
+ const n=E('div',null,'rich');n.id='n'+it.id;n.contentEditable='true';n.setAttribute('role','textbox');n.setAttribute('aria-multiline','true');n.dataset.prompt=it.ref?'Add a note…':'Write here…';n.ariaLabel=n.dataset.prompt;
+ if(it.rich)for(let child of it.rich)n.append(unpack(child));else n.textContent=it.note||'';
+ n.onfocus=()=>{if(chosen!==n)kept=null;chosen=n};
+ n.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+ n.ondrop=e=>e.preventDefault();
+ n.oninput=()=>{it.note=n.innerText;it.rich=Array.from(n.childNodes,pack);remember();resize();save()};
+ return n
+}
+function formatBar(){
+ const strip=bar();strip.classList.add('typebar');strip.setAttribute('role','toolbar');strip.ariaLabel='Text formatting';
+ function apply(cmd,value){
+ if(!chosen?.isConnected)return flash('Click in a note or select your words first.');
+ chosen.focus({preventScroll:true});if(kept&&chosen.contains(kept.commonAncestorContainer)){const s=getSelection();s.removeAllRanges();s.addRange(kept)}
+ document.execCommand(cmd,false,value);remember();chosen.oninput()
+ }
+ function action(label,cmd,title,value){
+ let b=B(label,()=>apply(cmd,value),'typebtn');b.title=title;b.ariaLabel=title;b.dataset.command=cmd;b.onmousedown=e=>e.preventDefault();strip.append(b);return b
+ }
+ function picker(label,opts,cmd){let s=E('select');s.ariaLabel=label;s.title=label;s.add(new Option(label,''));for(let [text,value] of opts)s.add(new Option(text,value));s.onchange=()=>{if(s.value)apply(cmd,s.value);s.selectedIndex=0};strip.append(s)}
+ picker('Font',faces.map(x=>[x,x]),'fontName');picker('Size',['10','13','16','18','24','32','48'].map((x,i)=>[x+' px',i+1]),'fontSize');
+ action('B','bold','Bold');action('I','italic','Italic');action('U','underline','Underline');action('S','strikeThrough','Strikethrough');
+ const color=E('input');color.type='color';color.value='#ce8546';color.ariaLabel='Font color';color.title='Font color';color.onchange=()=>apply('foreColor',color.value);strip.append(color);
+ for(let [cmd,title,art] of [['insertUnorderedList','Bullet list','list'],['insertOrderedList','Numbered list','numbers'],['justifyLeft','Align left','left'],['justifyCenter','Center','center'],['justifyRight','Align right','right'],['outdent','Decrease indent','outdent'],['indent','Increase indent','indent'],['removeFormat','Clear formatting','clear']])action('',cmd,title).append(glyph(art));
+ return strip
+}
+
+function studio(){chosen=null;kept=null;
  let p=currentPage(),root=$('workspace'),title=field('Study title',p.title),state=E('small',session?(dirty?'Saving…':session.token?'Online account':'Local profile · this browser'):'Guest · sign in to keep your work');state.id='saveState';title.oninput=()=>{p.title=title.value;pages.options[page].textContent=p.title;save()};
  let pages=select(data.pages.map(p=>p.title||'Untitled study'),page,i=>{page=i;linkFrom=null;ink=false;studio()});pages.ariaLabel='Choose study';
  let top=bar(pages,B('＋ Page',()=>{data.pages.push({title:'New study',items:[],lines:[],free:true});page=data.pages.length-1;linkFrom=null;changed();$('studyName').select()}),state,B(session?'Save now':'Create profile / Sign in',()=>session?save():account(),'primary'));
@@ -193,9 +243,9 @@ function studio(){
  const tools=bar(...colors.map((t,i)=>{let b=B(t,()=>highlight(i),'shade c'+i);b.onmousedown=e=>e.preventDefault();return b}),B(ink?'Finish ink':'Draw',()=>{ink=!ink;studio()},ink?'primary':'secondary'),B('Undo line',()=>{p.lines.pop();changed()}),B('＋ Note',()=>{insert([{}]);$('n'+p.items.at(-1).id).focus()}));
  let entry=bar(add,versionPick,stylePick,load);top.prepend(B(p.free?'Lined view':'Freeform view',()=>{p.free=!p.free;tool='Select';ink=false;linkFrom=null;changed()}));if(p.free)return freePage(p,root,top,title,entry,tools);
  let board=E('div',null,'board'),canvas=E('canvas');board.append(canvas);canvas.className=ink?'drawing':'';
- root.replaceChildren(top,title,entry,tools,E('small',linkFrom?'Choose Connect on a second verse.':ink?'Draw with your finger, pen or mouse. Finish ink to resume editing.':'Select words to highlight. Connect two verses or right-click one to research it.'),board);
+ root.replaceChildren(top,title,entry,formatBar(),tools,E('small',linkFrom?'Choose Connect on a second verse.':ink?'Draw with your finger, pen or mouse. Finish ink to resume editing.':'Select words to highlight. Connect two verses or right-click one to research it.'),board);
  if(!p.items.length)board.append(E('p','Insert Scripture above, add a note, or bring a passage here from the reader.','empty'));
- for(let it of p.items){let card=E('div',null,'sheet');card.id='s'+it.id;let note=E('textarea');note.id='n'+it.id;note.placeholder='Write an observation or question…';note.value=it.note;note.rows=Math.max(2,Math.min(10,it.note.split('\n').length));note.oninput=()=>{it.note=note.value;save()};
+ for(let it of p.items){let card=E('div',null,'sheet');card.id='s'+it.id;let note=editor(it,()=>board.repaint?.());
  let left=E('div');if(it.ref){let body=E('div',null,'quote');body.dataset.item=it.id;formatted(it,body);left.append(bar(B(heading(it),()=>menu(it,true)),B(linkFrom===it.id?'Cancel':it.to?'Unlink':'Connect',()=>{if(linkFrom){if(linkFrom!==it.id)p.items.find(x=>x.id===linkFrom).to=it.id;linkFrom=null}else if(it.to)delete it.to;else linkFrom=it.id;changed()}),B('•••',()=>menu(it,true))),body);left.oncontextmenu=e=>{e.preventDefault();menu(it,true)};if(it.to){let dest=p.items.find(x=>x.id===it.to);if(dest)left.append(B('↳ '+dest.ref,()=>$('s'+it.to).scrollIntoView({block:'center'})))}}
  let right=E('div');right.append(note,B('Remove',()=>{if(!confirm('Remove this entry and its notes?'))return;p.items=p.items.filter(x=>x!==it);if(p.edges)p.edges=p.edges.filter(x=>x.from!==it.id&&x.to!==it.id);for(let x of p.items)if(x.to===it.id)delete x.to;linkFrom=null;changed()},'remove'));card.append(left,right);board.append(card)}
  function paint(){let w=board.clientWidth,h=board.clientHeight;if(!w)return;canvas.width=Math.min(w*2,2500);canvas.height=Math.min(h*2,12000);let c=canvas.getContext('2d');c.scale(canvas.width/w,canvas.height/h);c.lineWidth=2;c.strokeStyle='#a06c29';for(let t of p.items)if(t.to&&$('s'+t.to)){let a=$('s'+t.id).offsetTop+35,b=$('s'+t.to).offsetTop+35;c.beginPath();c.moveTo(34,a);c.bezierCurveTo(0,a,0,b,34,b);c.stroke();c.fillText('▶',27,b+3)}

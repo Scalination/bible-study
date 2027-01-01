@@ -170,6 +170,62 @@ window.ThresholdLibrary={
       "Women in ministry: examining the debate",
       "https://www.youtube.com/watch?v=3HQSlQLYQsE",
       "Opening installment"
+    ],
+    [
+      "Bible & apologetics",
+      "Course",
+      "BiblicalTraining · BiblicalTraining.org",
+      "Foundations",
+      "https://www.biblicaltraining.org/programs/foundations",
+      "Open the course at BiblicalTraining.org."
+    ],
+    [
+      "Bible & apologetics",
+      "Course",
+      "Bert Downs · BiblicalTraining.org",
+      "Bible Survey",
+      "https://www.biblicaltraining.org/learn/foundations/bl100-bible-survey-a-big-screen-perspective",
+      "Open the course at BiblicalTraining.org."
+    ],
+    [
+      "Bible & apologetics",
+      "Course",
+      "Paul House · BiblicalTraining.org",
+      "Understanding the Old Testament",
+      "https://www.biblicaltraining.org/learn/academy/ot101-understanding-the-old-testament",
+      "Open the course at BiblicalTraining.org."
+    ],
+    [
+      "Bible & apologetics",
+      "Course",
+      "Carl Laney · BiblicalTraining.org",
+      "New Testament Overview",
+      "https://www.biblicaltraining.org/learn/foundations/nt100-new-testament-overview",
+      "Open the course at BiblicalTraining.org."
+    ],
+    [
+      "Bible & apologetics",
+      "Course",
+      "Bill Mounce · BiblicalTraining.org",
+      "Survey of the New Testament",
+      "https://www.biblicaltraining.org/learn/academy/nt120-survey-of-the-new-testament",
+      "Open the course at BiblicalTraining.org."
+    ],
+    [
+      "Bible & apologetics",
+      "Course",
+      "Thomas Schreiner · BiblicalTraining.org",
+      "Biblical Theology",
+      "https://www.biblicaltraining.org/learn/institute/survey-of-biblical-theology-bt504",
+      "Open the course at BiblicalTraining.org."
+    ],
+    [
+      "Bible & apologetics",
+      "Course",
+      "Todd Miles · BiblicalTraining.org",
+      "Hermeneutics",
+      "https://www.biblicaltraining.org/learn/pastoral-internship/nt310-hermeneutics",
+      "Open the course at BiblicalTraining.org."
     ]
   ],
   "questions": [
@@ -1468,6 +1524,11 @@ window.ThresholdLibrary={
       "Teaching series and biblical Q&A"
     ],
     [
+      "BiblicalTraining.org",
+      "https://www.biblicaltraining.org/",
+      "Bible courses, lectures and study programs"
+    ],
+    [
       "BibleProject",
       "https://bibleproject.com/explore/book-overviews/",
       "Visual introductions to biblical books"
@@ -1515,5 +1576,104 @@ window.ThresholdLibrary={
       "Distinguish documented words, allegations and a reviewer’s conclusions. What would change your assessment?",
       "1 Thessalonians 5:19-22"
     ]
-  ]
+  ],
+  "courses": [
+    [
+      "Foundations",
+      "BiblicalTraining",
+      "https://www.biblicaltraining.org/programs/foundations"
+    ],
+    [
+      "Bible Survey",
+      "Bert Downs",
+      "https://www.biblicaltraining.org/learn/foundations/bl100-bible-survey-a-big-screen-perspective"
+    ],
+    [
+      "Understanding the Old Testament",
+      "Paul House",
+      "https://www.biblicaltraining.org/learn/academy/ot101-understanding-the-old-testament"
+    ],
+    [
+      "New Testament Overview",
+      "Carl Laney",
+      "https://www.biblicaltraining.org/learn/foundations/nt100-new-testament-overview"
+    ],
+    [
+      "Survey of the New Testament",
+      "Bill Mounce",
+      "https://www.biblicaltraining.org/learn/academy/nt120-survey-of-the-new-testament"
+    ],
+    [
+      "Biblical Theology",
+      "Thomas Schreiner",
+      "https://www.biblicaltraining.org/learn/institute/survey-of-biblical-theology-bt504"
+    ],
+    [
+      "Hermeneutics",
+      "Todd Miles",
+      "https://www.biblicaltraining.org/learn/pastoral-internship/nt310-hermeneutics"
+    ]
+  ],
+  "movies": {
+    "https://biblethinker.org/jesus-in-isaiah-53-evidence-for-the-bible-pt7/": [
+      "Ng0HMOs7ky0",
+      "Play video"
+    ],
+    "https://biblethinker.org/fulfilled-prophecy-dan-7-8-evidence-for-the-bible-pt3/": [
+      "VfQCgNLV6Rw",
+      "Play video"
+    ],
+    "https://biblethinker.org/hope-in-grief-born-again-jesus-resurrection-1-peter-13-7/": [
+      "n-0M1f1iJ5Y",
+      "Play video"
+    ],
+    "https://biblethinker.org/evidence-for-the-bible/": [
+      "EjnwldgqN8c",
+      "Part 1"
+    ],
+    "https://biblethinker.org/how-to-find-jesus-in-the-old-testament/": [
+      "WWlpQauXiTU",
+      "Part 1"
+    ],
+    "https://biblethinker.org/romans/": [
+      "wi1Claoj1Uk",
+      "Romans 14"
+    ],
+    "https://biblethinker.org/hebrews/": [
+      "zq-Nx9bCBJ8",
+      "Part 1"
+    ],
+    "https://biblethinker.org/1-peter/": [
+      "n-0M1f1iJ5Y",
+      "1 Peter 1:3–7"
+    ],
+    "https://biblethinker.org/mark/": [
+      "7c7jWg60N_0",
+      "Part 1"
+    ],
+    "https://biblethinker.org/understanding-the-old-testament-law/": [
+      "qoGKJEENngc",
+      "Part 1"
+    ],
+    "https://biblethinker.org/women-in-ministry/": [
+      "3HQSlQLYQsE",
+      "Part 1"
+    ],
+    "https://biblethinker.org/marriage-divorce-remarriage/": [
+      "N2pC6ZikbYo",
+      "Divorce and remarriage"
+    ],
+    "https://biblethinker.org/past-qa-sessions/": [
+      "up8hPCnFVjk",
+      "Episode 25"
+    ],
+    "https://www.youtube.com/watch?v=3HQSlQLYQsE": [
+      "3HQSlQLYQsE",
+      "Play video"
+    ],
+    "https://biblethinker.org/the-victims-of-benny-hinn-30-years-of-spiritual-deception/": [
+      "X2Ip_3A32W0",
+      "Watch investigation"
+    ]
+  }
 };
