@@ -1,0 +1,7 @@
+# Never commit secret values, private drafts, passwords or local environment files.
+.env*
+*.plain.json
+*.draft.json
+private/
+drafts/
+node_modules/
