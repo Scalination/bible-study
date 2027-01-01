@@ -63,7 +63,7 @@ window.saveResource=saveResource;
 function shelf(){
  const root=$('shelf'),list=E('div',null,'cards'),cats=bar(...data.folders.map(t=>B(t+' · '+data.marks.filter(m=>m.folder===t).length,()=>{folder=t;shelf()},t===folder?'primary':'secondary')));
  root.replaceChildren(E('h1','Bookmarks'),E('small',session?'Saved in '+session.name:'Guest bookmarks are temporary. Create a profile to keep them.'),cats,B('＋ Category',()=>{let n=field('Category name');box('New category',n,B('Create',()=>{if(!n.value.trim())return;folder=n.value.trim();if(!data.folders.includes(folder))data.folders.push(folder);pop.close();changed()}))}),list);
- for(let m of data.marks.filter(m=>m.folder===folder)){let c=E('article',null,'card');c.append(E('small',m.tag||'Scripture'),E('h3',m.title));if(m.ref)c.append(B('Open passage',()=>readReference(m.ref)));else if(m.url)c.append(link('Open resource ↗',m.url));else c.append(B('Find in library',()=>{const q=m.tag&&D.questions.some(x=>x[1]===m.title);navigate(q?'questions':'sources');if(q){$('question-topic').value='';$('question-search').value=m.title;renderQuestions()}else{$('source-search').value=m.title;renderSources()}}));c.append(B('Remove',()=>{data.marks.splice(data.marks.indexOf(m),1);changed()}));list.append(c)}
+ for(let m of data.marks.filter(m=>m.folder===folder)){let c=E('article',null,'card');c.append(E('small',m.tag||'Scripture'),E('h3',m.title));if(m.ref)c.append(B('Open passage',()=>readReference(m.ref)));else if(m.url)c.append(D.canLink(m.url)?link('Open resource ↗',m.url):E('small','Saved title · external link unavailable'));else c.append(B('Find in library',()=>{const q=m.tag&&D.questions.some(x=>x[1]===m.title);navigate(q?'questions':'sources');if(q){$('question-topic').value='';$('question-search').value=m.title;renderQuestions()}else{$('source-search').value=m.title;renderSources()}}));c.append(B('Remove',()=>{data.marks.splice(data.marks.indexOf(m),1);changed()}));list.append(c)}
  if(!list.children.length)list.append(E('p','Choose ☆ Save on a resource or bookmark a passage to collect it here.'))
 }
 const colors=['Gold','Mint','Rose','Blue','Clear'];
@@ -606,9 +606,8 @@ function dashboard(){
 window.showDashboard=dashboard;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dashboard()});
 
-// Guitar library. The only network reads are public issues. Writing requires
-// the visitor to confirm a public post in GitHub's own interface.
-const guitarRepo='Scalination/bible-study',issueBase='https://github.com/'+guitarRepo+'/issues';
+// Read public issues. Prepare new submissions locally without outbound navigation.
+const guitarRepo='Scalination/bible-study';
 const levels=['Beginner','Intermediate','Advanced'],tunings=['Standard','Drop D','DADGAD','Open G','Half step down'];
 const originalTabs=[
  {id:'still-water',title:'Still Water · picking exercise',level:'Beginner',tuning:'Standard',capo:0,tab:`e|--------0-------|--------3-------|
@@ -668,23 +667,16 @@ async function refreshGuitar(){
  finally{fetching=false;if(!$('guitar').hidden)guitar()}
 }
 function shareGuitar(title,body,isTab){
- const url=new URL(issueBase+'/new');url.searchParams.set('title',title);url.searchParams.set('body',body);
- const rights=E('input');rights.type='checkbox';
- const confirm=E('label');confirm.append(rights,' I created this tab or have permission to publish it.');
- const long=url.href.length>6500;
- if(long)url.searchParams.delete('body');
- const next=link('Review public post on GitHub ↗',url.href,'secondary');
- const preview=E('textarea');preview.value=body;preview.readOnly=true;preview.ariaLabel='Public post preview';preview.rows=isTab?9:2;
+ const preview=E('textarea');preview.value=body;preview.readOnly=true;preview.ariaLabel='Submission text';preview.rows=isTab?9:2;
  const wrap=E('div',null,'guitar-public');
- wrap.append(E('p','GitHub sign-in required. Your GitHub username and this post will be public. Keep the title prefix and formatting intact. Submit on GitHub, then return and refresh the community list.'),E('strong',title),preview);
+ wrap.append(E('p','Copy the title and text for the study leader. Nothing is posted automatically.'),E('strong',title),preview);
+ const copy=B('Select text',()=>{preview.focus();preview.select()});
  if(isTab){
-  next.hidden=true;wrap.append(confirm);
-  rights.onchange=()=>next.hidden=!rights.checked
+  const rights=E('input');rights.type='checkbox';copy.disabled=true;
+  const confirm=E('label');confirm.append(rights,' I created this tab or have permission to share it.');
+  wrap.append(confirm);rights.onchange=()=>copy.disabled=!rights.checked
  }
- if(long){
-  wrap.append(E('p','This tab is long. Copy this preview and paste it into the GitHub description.'),B('Select description',()=>{preview.focus();preview.select()}))
- }
- wrap.append(next);box(isTab?'Share a tab publicly':'Share your rating publicly',wrap)
+ wrap.append(copy);box(isTab?'Prepare tab submission':'Prepare rating',wrap)
 }
 function shareDraft(x){
  return shareGuitar('[Guitar tab] '+x.title,'Threshold tab v1 · '+x.level+' · '+x.tuning+' · Capo '+x.capo+'\n\n```text\n'+x.tab+'\n```\n\nI have permission to share this tab.',true)
@@ -720,9 +712,9 @@ function guitarCard(x,draft){
  const pre=E('pre',x.tab);pre.tabIndex=0;pre.ariaLabel='Guitar tablature';item.append(pre);
  const tools=bar();
  if(draft){
-  tools.append(B('Edit',()=>editTab(x)),B('Submit tab ↗',()=>shareDraft(x),'primary'),B('Remove',()=>box('Remove private draft?',E('p',x.title),act('Remove draft',()=>{store.drafts.splice(store.drafts.indexOf(x),1);save();guitar()}),act('Cancel',()=>{}))))
+  tools.append(B('Edit',()=>editTab(x)),B('Prepare submission',()=>shareDraft(x),'primary'),B('Remove',()=>box('Remove private draft?',E('p',x.title),act('Remove draft',()=>{store.drafts.splice(store.drafts.indexOf(x),1);save();guitar()}),act('Cancel',()=>{}))))
  }else{
-  const rate=E('div',null,'tab-stars'),display=E('small'),share=B('Share rating ↗',()=>shareGuitar('[Tab rating] '+x.title,'Threshold rating v1 · '+x.id+' · '+store.stars[x.id],false));
+  const rate=E('div',null,'tab-stars'),display=E('small'),share=B('Prepare rating',()=>shareGuitar('[Tab rating] '+x.title,'Threshold rating v1 · '+x.id+' · '+store.stars[x.id],false));
   function stars(){
    const n=store.stars[x.id]||0;rate.replaceChildren();share.hidden=!n;
    for(let i=1;i<=5;i++){
@@ -732,7 +724,7 @@ function guitarCard(x,draft){
    display.textContent='My rating · '+(n?n+'/5':'Choose stars')+'   ·   Community · '+(stats.count?stats.mean.toFixed(1)+'/5 ('+stats.count+')':fetched?'Unrated':'Not loaded')
   }
   stars();item.append(display,rate);tools.append(share,B(saved?'✓ Saved':'☆ Save tab',()=>{if(saved)store.saved=store.saved.filter(id=>id!==x.id);else store.saved.push(x.id);save();guitar()}));
-  if(x.issue)tools.append(link('View or report ↗',issueBase+'/'+x.issue))
+
  }
  item.append(tools);return item
 }
@@ -746,7 +738,7 @@ function guitar(){
  difficulty.ariaLabel='Difficulty';search.oninput=()=>{tabQuery=search.value;render()};
  const refresh=B(fetched?'Refresh community':'Load community',refreshGuitar);refresh.disabled=fetching;
  const sort=select(['Newest first','Highest rated'],+tabSort,i=>{tabSort=!!i;render()});sort.ariaLabel='Sort tabs';
- root.replaceChildren(E('p','WORSHIP & PRACTICE','eyebrow'),top,E('p','Write a six-string tab, save it privately, then choose whether to submit it. Stars stay private until shared on GitHub.'),nav);
+ root.replaceChildren(E('p','WORSHIP & PRACTICE','eyebrow'),top,E('p','Save tabs and ratings privately. Prepare a copy to share with your study leader.'),nav);
  if(!session)root.append(E('small','Guest drafts and stars are temporary. Create a profile before leaving.'));
  if(tabView!=='Drafts')root.append(bar(refresh,E('small',tabStatus||'Community submissions are public and unreviewed.')));
  root.append(bar(search,difficulty,...(tabView==='Drafts'?[]:[sort])),list);

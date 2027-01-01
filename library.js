@@ -9,7 +9,10 @@ for(const [id,name,max,a] of bookRows)for(const s of [id,name,...a.split(',')])a
 function parseRef(s){const m=s.trim().replace(/[–—]/g,'-').match(/^(.+?)\s*(\d+)(?::(\d+)(?:\s*-\s*(\d+))?)?$/);if(!m)return null;const id=aliases.get(normalize(m[1])),chapter=Number(m[2]),start=m[3]?Number(m[3]):null,end=m[4]?Number(m[4]):start;if(!id||chapter<1||chapter>books[id].max||start!==null&&(start<1||end<start))return null;return {id,chapter,start,end};}
 function refText(r){return books[r.id].name+' '+r.chapter+(r.start?':'+r.start+(r.end&&r.end!==r.start?'-'+r.end:''):'')}
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==null&&text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
-function link(label,url,cls){try{const u=new URL(url);if(!['https:','http:'].includes(u.protocol))return el('span',label,cls);const a=el('a',label,cls);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a}catch{return el('span',label,cls)}}
+function link(label,url,cls){
+ if(!D.canLink(url))return el('span',label.replace(/ ↗$/,''),cls);
+ const a=el('a',label,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a
+}
 function button(label,fn,cls='secondary'){const b=el('button',label,cls);b.type='button';b.addEventListener('click',fn);return b}
 const cache=new Map();
 async function api(path){if(cache.has(path))return cache.get(path);const p=(async()=>{let r;try{const local=await fetch('data/'+path,{credentials:'same-origin',signal:AbortSignal.timeout(3500)});if(local.ok&&local.headers.get('content-type')?.includes('json'))return local.json()}catch{};r=await fetch(API+path,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(path.includes('complete.simple')?90000:16000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()})();cache.set(path,p);try{return await p}catch(e){cache.delete(path);throw e}}
@@ -32,7 +35,7 @@ async function loadPassage(){
  window.trackPassage?.(null);
  syncBible();
  const token=++loadID;researchID++;const r={...current},translation=$('translation').value,compare=$('compare').value;
- $('passage-title').textContent=books[r.id].name+' '+r.chapter;$('passage-status').textContent='Loading Scripture…';$('verse-list').replaceChildren();$('scripture-credit').replaceChildren();$('external-passage').href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(refText(r))+'&version=KJV';$('prev').disabled=r.id==='GEN'&&r.chapter===1;$('next').disabled=r.id==='REV'&&r.chapter===22;
+ $('passage-title').textContent=books[r.id].name+' '+r.chapter;$('passage-status').textContent='Loading Scripture…';$('verse-list').replaceChildren();$('scripture-credit').replaceChildren();$('prev').disabled=r.id==='GEN'&&r.chapter===1;$('next').disabled=r.id==='REV'&&r.chapter===22;
  clearResearch();renderPassageViews();
  try{
   const primary=await api(translation+'/'+r.id+'/'+r.chapter+'.simple.json');
@@ -45,7 +48,7 @@ async function loadPassage(){
   if(parallel)$('scripture-credit').append(el('span',' Parallel: '+$('compare').selectedOptions[0].textContent+'.'));
   $('passage-status').textContent=compareError?'Primary loaded; comparison temporarily unavailable.':(r.start?'Requested verses highlighted; full chapter displayed.':'Full chapter loaded.');
   if(!verses.some(v=>v.number===selected))selected=verses[0].number;updateSelection();
- }catch(e){if(token!==loadID)return;const local=FALLBACK[r.id]?.[r.chapter];if(local){chapterData=Object.entries(local).map(([number,text])=>({number:Number(number),text}));renderVerses(chapterData,null,r);$('scripture-credit').textContent='Limited KJV public-domain excerpt (local fallback).';$('passage-status').textContent='Live data is unavailable. Showing only the available local excerpt; use Bible Gateway for the complete chapter.';if(!chapterData.some(v=>v.number===selected))selected=chapterData[0].number;updateSelection()}else{$('passage-status').textContent='Live Scripture provider unavailable. Try again or open the external Scripture link.';$('verse-list').append(el('p','No local copy of this chapter yet.','hint'))}}
+ }catch(e){if(token!==loadID)return;const local=FALLBACK[r.id]?.[r.chapter];if(local){chapterData=Object.entries(local).map(([number,text])=>({number:Number(number),text}));renderVerses(chapterData,null,r);$('scripture-credit').textContent='Limited KJV public-domain excerpt (local fallback).';$('passage-status').textContent='Live data is unavailable. Showing only the available local excerpt.';if(!chapterData.some(v=>v.number===selected))selected=chapterData[0].number;updateSelection()}else{$('passage-status').textContent='Live Scripture provider unavailable. Try again when connected.';$('verse-list').append(el('p','No local copy of this chapter yet.','hint'))}}
 }
 let readingStyle='study';
 try{readingStyle=localStorage.getItem('readingStyle')||'study'}catch{}
@@ -90,8 +93,8 @@ async function structure(r,translation,token){
  }
 }
 function renderVerses(verses,parallel,r){$('verse-list').classList.toggle('paired',!!parallel);$('verse-list').replaceChildren();for(const v of verses){const row=el('div',null,'verserow');row.dataset.verse=v.number;const btn=button(String(v.number),()=>{selected=v.number;current.start=v.number;current.end=v.number;$('reference').value=refText(current);updateSelection();renderPassageViews();researchID++;clearResearch();const active=document.querySelector('#research-tabs .active')?.dataset.panel;if(active==='commentary')readCommentary();else if(active==='words')readWords();else if(active==='refs')readRefs()},'verse-number');btn.setAttribute('aria-label','Study verse '+v.number);const t=el('div',null,parallel?'parallel':'');t.append(el('span',v.text));if(parallel)t.append(el('span',parallel.get(v.number)||'—'));row.tabIndex=0;row.setAttribute('aria-label','Verse '+v.number);row.onclick=e=>{if(readingStyle!=='study'&&!e.target.closest('button')&&getSelection().isCollapsed)window.verseMenu(row)};row.onkeydown=e=>{if(e.target===row&&e.key==='Enter')window.verseMenu(row)};row.append(btn,t,button('•••',e=>window.verseMenu(row,e),'more'));$('verse-list').append(row,' ')}}
-function updateSelection(){versionLinks();$('selected-verse').textContent='Research focus: '+books[current.id].name+' '+current.chapter+':'+selected;document.querySelectorAll('.verserow').forEach(row=>{let n=+row.dataset.verse;row.classList.toggle('selected',current.start!==null&&n>=current.start&&n<=current.end||n===selected)});}
-function clearResearch(){for(const id of ['commentary-result','word-result','refs-result','lexicon-result'])$(id).replaceChildren();$('external-cross').href='https://www.openbible.info/labs/cross-references/';}
+function updateSelection(){$('selected-verse').textContent='Research focus: '+books[current.id].name+' '+current.chapter+':'+selected;document.querySelectorAll('.verserow').forEach(row=>{let n=+row.dataset.verse;row.classList.toggle('selected',current.start!==null&&n>=current.start&&n<=current.end||n===selected)});}
+function clearResearch(){for(const id of ['commentary-result','word-result','refs-result','lexicon-result'])$(id).replaceChildren();}
 let catalog=D.approved.map(([id,name,url,desc])=>({id,name,website:url,licenseUrl:url,description:desc,approved:true}));
 const approved=new Set(D.approved.map(x=>x[0]));
 function isAllowed(c){return approved.has(c.id)||/creativecommons\.org\/publicdomain\/(mark|zero)\//i.test(c.licenseUrl||'')}
@@ -139,14 +142,20 @@ let resourceTab=0;
 function resourcePage(i){resourceTab=i;$('source-search').value='';renderSources()}
 function renderSources(){const q=$('source-search').value.toLowerCase(),match=(...s)=>s.join(' ').toLowerCase().includes(q);const tabs=resourceNames;
 $('resource-tabs').replaceChildren(...tabs.map((t,i)=>button(t,()=>resourcePage(i),!q&&resourceTab===i?'primary':'secondary')));
-$('catalog-area').hidden=!q&&resourceTab!==2;$('external-area').hidden=!q&&resourceTab!==3;
+$('catalog-area').hidden=!q&&resourceTab!==2;
 const featured=$('featured');featured.replaceChildren();
 if(q||resourceTab===0)for(const [title,url,desc] of D.guides)if(match(title,desc))featured.append(card(title,'Teaching & study',desc,url));
 if(q||resourceTab===1)for(const [title,url,source,desc,ref] of D.reviews)if(match(title,source,desc,ref)){
  const c=card(title,'Discernment · '+source,'',url);c.insertBefore(el('p',desc),c.querySelector('button'));c.append(button(ref,()=>readReference(ref)));featured.append(c)}
-if(q||resourceTab===4)for(let [title,teacher,url] of D.courses)if(match(title,teacher,'BiblicalTraining.org'))featured.append(card(title,'Course',null,url,teacher+' · BiblicalTraining.org'));
+if(q||resourceTab===3){
+ const shown=new Set();
+ for(const [question,pair] of Object.entries(D.reading))for(const [title,author,why] of pair){
+  if(shown.has(title)||!match(title,author,question,why))continue;
+  shown.add(title);featured.append(bookSuggestion([title,author,why],true))
+ }
+}
 featured.hidden=!featured.children.length;
-const list=$('catalog-list');list.replaceChildren();for(const c of catalog.filter(c=>match(c.name,c.description,c.licenseNotes))){const a=card(c.name,isAllowed(c)?'Read in app':'External / license review pending',c.description||((c.numberOfBooks||'')+' books · '+(c.totalNumberOfChapters||'')+' chapters'),c.website||c.licenseUrl);if(c.licenseUrl)a.append(link('Edition license ↗',c.licenseUrl,'subtle'));a.dataset.book=c.id;if(isAllowed(c))a.append(button('Read here · '+refText(current),()=>{navigate('passage');$('commentary-select').value=c.id;switchPanel('commentary');readCommentary();$('research-tabs').scrollIntoView({block:'center'})}));list.append(a)}const external=$('source-list');external.replaceChildren(...D.sources.filter(x=>match(...x)).map(x=>card(x[1],x[0],x[3],x[2])));if(!list.children.length)list.append(el('p','No integrated results.'));if(!external.children.length)external.append(el('p','No external results.'));updateResources(q)}
+const list=$('catalog-list');list.replaceChildren();for(const c of catalog.filter(c=>isAllowed(c)&&match(c.name,c.description,c.licenseNotes))){const a=card(c.name,'Read in app',c.description||((c.numberOfBooks||'')+' books · '+(c.totalNumberOfChapters||'')+' chapters'));a.dataset.book=c.id;if(isAllowed(c))a.append(button('Read here · '+refText(current),()=>{navigate('passage');$('commentary-select').value=c.id;switchPanel('commentary');readCommentary();$('research-tabs').scrollIntoView({block:'center'})}));list.append(a)}if(!list.children.length)list.append(el('p','No matching commentaries.'));updateResources(q)}
 $('source-search').addEventListener('input',renderSources);
 function switchPanel(name){document.querySelectorAll('#research-tabs button').forEach(b=>{b.classList.toggle('active',b.dataset.panel===name)});document.querySelectorAll('.research-section').forEach(p=>p.hidden=p.id!==name)}
 document.querySelectorAll('#research-tabs button').forEach(b=>b.addEventListener('click',()=>switchPanel(b.dataset.panel)));
@@ -155,7 +164,7 @@ async function readCommentary(){
  const id=++researchID,r={...current},v=selected,box=$('commentary-result');box.replaceChildren(el('p','Loading licensed commentary…','hint'));
  const choices=[...new Set([$('commentary-select').value,$('commentary-compare').value].filter(Boolean))];
  const result=await Promise.all(choices.map(async c=>{const meta=catalog.find(x=>x.id===c);const out=el('section',null,'comment-entry');out.append(el('h3',meta?.name||c));out.firstChild.prepend(glyph('comment'));if(!meta||!isAllowed(meta)){out.append(el('p','Resource not cleared for in-app reading.'));return out}try{const d=await api('c/'+c+'/'+r.id+'/'+r.chapter+'.simple.json');const text=chapterVerses(d),intro=d.chapter?.introduction;const matches=text.filter(x=>x.number>=(r.start||v)&&x.number<=(r.end||v));const shown=matches.length?matches:text;out.append(el('p',matches.length?'Verse or range match':'Chapter notes (no exact verse entry)','meta'));let body=el('div',null,'comm-text');if(intro)body.append(el('p',intro));for(const entry of shown)body.append(el('p',(entry.number?'Verse '+entry.number+' — ':'')+entry.text));if(!body.children.length)body.append(el('p','This chapter has no commentary entries.'));out.append(body);if(matches.length<text.length)out.append(button('Show full chapter commentary',()=>{body.replaceChildren();if(intro)body.append(el('p',intro));for(const entry of text)body.append(el('p',(entry.number?'Verse '+entry.number+' — ':'')+entry.text))}));}catch{out.append(el('p','No chapter data available, or the provider is temporarily unreachable.','hint'))}
- out.append(link('Original source / edition ↗',meta.website||meta.licenseUrl,'subtle'),el('span',' · '),link('License ↗',meta.licenseUrl||meta.website,'subtle'));return out}));
+  out.append(el('p',meta.licenseNotes||'Public domain · Free Use Bible API','credit'));return out}));
  if(id===researchID)box.replaceChildren(...result);
 }
 $('load-words').addEventListener('click',readWords);
@@ -163,7 +172,7 @@ async function readWords(){const id=++researchID,r={...current},v=selected,box=$
 $('lexicon-form').addEventListener('submit',e=>{e.preventDefault();readLexicon()});
 async function readLexicon(){const val=$('strongs').value.trim().toUpperCase().match(/^([GH])(\d{1,5})$/),box=$('lexicon-result');if(!val){box.textContent='Enter a Strong’s number, e.g. G3056 or H430.';return}const key=val[1]+val[2].padStart(4,'0');box.textContent='Loading '+key+'…';try{const d=await api('d/stepbible-lexicon/lexicon/'+key+'.json');box.replaceChildren(el('h3',key));for(const s of d.entry.senses||[]){box.append(el('p',[s.lemma,s.transliteration,s.gloss].filter(Boolean).join(' · ')),el('p',s.definition||''))}box.append(el('p','STEPBible.org / Tyndale House Cambridge · CC BY 4.0 · plain-text presentation via Free Use Bible API.','credit'))}catch{box.textContent='No lexicon entry available. Check the number or use STEP Bible.'}}
 $('load-refs').addEventListener('click',readRefs);
-async function readRefs(){const id=++researchID,r={...current},v=selected,box=$('refs-result');box.replaceChildren(el('p','Loading cross-references…','hint'));try{const d=await api('d/open-cross-ref/'+r.id+'/'+r.chapter+'.json'),refs=d.chapter.content.find(x=>x.verse===v)?.references||[];if(id!==researchID)return;const wrap=el('div',null,'ref-grid');for(const x of refs.slice(0,60)){if(!books[x.book])continue;const label=books[x.book].name+' '+x.chapter+':'+x.verse+(x.endVerse?'-'+x.endVerse:'');wrap.append(button(label,()=>readReference(label)))}box.replaceChildren(el('p',refs.length+' suggested references for verse '+v+'. Ranked by source relevance; not doctrinal proof.','hint'),wrap,el('p','OpenBible.info cross-references via Free Use Bible API; see original dataset license.','credit'));if(!refs.length)box.append(el('p','No references found.'))}catch{if(id===researchID)box.textContent='Cross-references unavailable. Use the external tool.'}}
+async function readRefs(){const id=++researchID,r={...current},v=selected,box=$('refs-result');box.replaceChildren(el('p','Loading cross-references…','hint'));try{const d=await api('d/open-cross-ref/'+r.id+'/'+r.chapter+'.json'),refs=d.chapter.content.find(x=>x.verse===v)?.references||[];if(id!==researchID)return;const wrap=el('div',null,'ref-grid');for(const x of refs.slice(0,60)){if(!books[x.book])continue;const label=books[x.book].name+' '+x.chapter+':'+x.verse+(x.endVerse?'-'+x.endVerse:'');wrap.append(button(label,()=>readReference(label)))}box.replaceChildren(el('p',refs.length+' suggested references for verse '+v+'. Ranked by source relevance; not doctrinal proof.','hint'),wrap,el('p','OpenBible.info cross-references via Free Use Bible API; see original dataset license.','credit'));if(!refs.length)box.append(el('p','No references found.'))}catch{if(id===researchID)box.textContent='Cross-references unavailable. Please try again.'}}
 function cls(status){return status==='Historic heresy'?'heresy':status==='Orthodox disagreement'?'dispute':status==='Unproven interpretation'?'unknown':''}
 function renderViewGroup(d,filter='',q='',compact=false){const article=el('article',null,'theology');article.append(el('p',d.topic,'eyebrow'),el('h2',d.title));const refs=el('div',null,'ref-grid');for(const r of d.refs)refs.append(button(r,()=>readReference(r)));article.append(refs);const grid=el('div',null,compact?'':'view-grid');for(const [name,status,summary,passages,reason] of d.views){if(filter&&status!==filter)continue;if(q&&!([d.title,d.topic,name,status,summary,passages,reason].join(' ').toLowerCase().includes(q)))continue;const c=el('section',null,'view-card');c.append(el('span',status,'classification '+cls(status)),el('h3',name),el('p',summary),el('p','Scripture to examine: '+passages),el('p',reason,'hint'));grid.append(c)}if(!compact){const fold=el('details');fold.append(el('summary',grid.children.length+' positions · Compare views'),grid);article.append(fold)}else article.append(grid);article.append(link(d.source[0]+' ↗',d.source[1],'subtle'));return grid.children.length?article:null}
 for(let topic of new Set(D.doctrine.map(d=>d.topic)))$('doctrine-topic').add(new Option(topic,topic));
@@ -204,17 +213,27 @@ for(const name of ['All videos',...videoSources]){
 }
 $('questions').querySelector('.filters').before(channelRail);
 const official=el('div',null,'official-videos');
-official.append(link('GotQuestions.org videos ↗','https://www.youtube.com/@gotquestions/videos'),link('BibleProject video library ↗','https://bibleproject.com/videos/'));
+official.append(link('Got Questions videos ↗','https://www.youtube.com/@gotquestions/videos'));
 $('questions').append(official);
+function bookSuggestion([title,author,why],standalone=false){
+ const row=el(standalone?'article':'section',null,standalone?'card recommendation':'recommendation');
+ const url=D.amazon(title,author),actions=el('div',null,'lesson-actions');
+ const save=button('☆ Save',()=>window.saveResource({title:title+' · '+author,tag:'Book',url}),'keep');
+ save.ariaLabel='Save '+title;
+ const amazon=link('Find on Amazon ↗',url);amazon.ariaLabel='Find '+title+' on Amazon';
+ actions.append(amazon,save);
+ row.append(el(standalone?'h3':'h4',title),el('small',author),el('p',why),actions);
+ return row
+}
 function renderQuestions(){
  const q=tidyQuery($('question-search').value),topic=$('question-topic').value;
  const matches=item=>tidyQuery(item.slice(0,3).join(' ')).includes(q);
  [...channelRail.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i?tidyQuery(b.textContent)===q:!q)));
- const list=D.questions.filter(x=>(!topic||topic===x[0])&&(tidyQuery(x.slice(0,3).join(' ')).includes(q)||(D.questionMedia[x[1]]||[]).some(matches)));
+ const list=D.questions.filter(x=>(!topic||topic===x[0])&&(tidyQuery(x.slice(0,3).join(' ')).includes(q)||(D.questionMedia[x[1]]||[]).some(matches)||D.reading[x[1]].some(matches)));
  $('question-list').replaceChildren(...list.map(([t,title,r,desc,view])=>{
   const media=D.questionMedia[title]||[],c=el('article',null,'card');
   const videos=media.filter(x=>x[0]==='Video'&&Object.hasOwn(D.publishers,x[3].split('v=')[1]));
-  const sermons=media.filter(x=>x[0]!=='Video');
+
   const top=el('div',null,'lesson-actions'),save=button('☆ Save question',()=>window.saveResource({title,tag:t}),'keep');
   top.append(el('span',t,'tag'),save);c.append(top,el('h3',title));
   if(videos.length){
@@ -231,10 +250,13 @@ function renderQuestions(){
   study.append(button('Study '+r,()=>readReference(r),'primary'));
   if(view)study.append(button('Compare views',()=>{$('doctrine-topic').value='';$('view-search').value=view;$('view-filter').value='';renderDoctrine();navigate('doctrine')}));
   c.append(study);
-  if(sermons.length){
-   const more=el('details',null,'extra-lesson');more.open=!!q&&sermons.some(matches);
-   more.append(el('summary',sermons.length>1?'Sermons & discussion':'Sermon · '+sermons[0][1]),...sermons.map(questionLesson));c.append(more)
-  }
+  const pair=D.reading[title],more=el('details',null,'extra-lesson books-for-question');
+  more.open=!!q&&pair.some(matches);
+  const summary=el('summary','Suggested books ('+pair.length+')');summary.prepend(glyph('book'));
+  more.append(summary,...pair.map(book=>bookSuggestion(book)));c.append(more);
+
+
+
   return c
  }));
  limitList('question-list',list.length,'Questions');
@@ -250,7 +272,7 @@ $('export').addEventListener('click',()=>{const text=notes.map(n=>'# '+n.ref+'\n
 // Keep navigation by learning goal consistent across the four sections.
 const paths=[
  ['teaching','Watch & learn','play','Choose a lesson','Filter by topic or format. Play a preview here or follow the link to the full teaching.'],
- ['questions','Ask a question','question','Explore a Bible question','Choose a teacher or channel to see their videos first. Use the menu on each question to switch videos.'],
+ ['questions','Ask a question','question','Explore a Bible question','Choose a teacher or channel to see their videos first. Open Suggested books for two reading options.'],
  ['doctrine','Compare beliefs','doctrine','Compare interpretations','Choose a subject and expand “Compare views” to see the claims and supporting passages.'],
  ['sources','Find resources','library','Find a study resource','Pick a collection or search all resources. Links marked ↗ open another website.']
 ];
@@ -282,19 +304,19 @@ function limitList(id,count,label,limit=6){
  }
  update()
 }
-const resourceNames=['Study websites','Evaluate teaching','Commentaries','Reference tools','Free courses'];
-const resourceHints=['Browse starting points for Bible study.','Review specific claims and compare them with the cited verses.','Choose a commentary to study '+refText(current)+'. Editions marked external open off site.','Find dictionaries, language tools and outside reference sites.','Choose a BiblicalTraining.org course to follow at your own pace.'];
+const resourceNames=['Study websites','Evaluate teaching','Commentaries','Books'];
+const resourceHints=['Browse teaching and Bible answers.','Review specific claims and compare them with Scripture.','','Find a book on Amazon or save it to your collection.'];
 const explain=el('p','','resource-context');$('resource-tabs').after(explain);
 $('source-search').placeholder='Search all collections…';
 function updateResources(q){
- const area=$('catalog-area'),external=$('external-area'),n=$('featured').children.length;
+ const area=$('catalog-area'),n=$('featured').children.length;
  if(q){
-  area.hidden=!$('catalog-list').querySelector('article');external.hidden=!$('source-list').querySelector('article');
-  explain.textContent=!n&&area.hidden&&external.hidden?'Nothing matched. Reset to browse collections.':'Results across all collections. Choose a collection to clear the search.'
+  area.hidden=!$('catalog-list').querySelector('article');
+  explain.textContent=!n&&area.hidden?'Nothing matched. Reset to browse collections.':'Results across all collections. Choose a collection to clear the search.'
  }else explain.textContent=resourceTab===2?'Choose a commentary for '+refText(current)+'. “Read here” opens it beside your passage.':resourceHints[resourceTab];
  limitList('featured',n,q?'Matches':resourceNames[resourceTab]);
  limitList('catalog-list',$('catalog-list').querySelectorAll('article').length,'Commentaries');
- limitList('source-list',$('source-list').querySelectorAll('article').length,'Tools and links')
+
 }
 
 renderMedia();renderQuestions();renderDoctrine();renderSources();renderNotes();
@@ -322,8 +344,8 @@ function showChapters(id){
  for(let i=1;i<=max;i++){const b=button(String(i),()=>readReference(name+' '+i),'volume');b.setAttribute('aria-label',name+' '+i);if(current.id===id&&current.chapter===i)b.setAttribute('aria-current','true');grid.append(b)}
  window.scrollTo(0,0);$('chosen-book').focus({preventScroll:true})
 }
-function versionLinks(){for(let v of ['esv','niv'])$(v).href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(refText(current))+'&version='+v.toUpperCase()}
-function syncBible(){versionLinks();window.renderTimeline?.();
+
+function syncBible(){window.renderTimeline?.();
  const {name,max}=books[current.id];$('read-book').value=current.id;
  $('read-chapter').replaceChildren(...Array.from({length:max},(_,i)=>new Option(i+1,i+1)));$('read-chapter').value=current.chapter;
  $('resume-reading').textContent='Read '+name+' '+current.chapter+' →';
@@ -351,5 +373,5 @@ function showConcordance(){const next=concordanceMatches.slice(concordanceShown,
 $('concordance-more').addEventListener('click',showConcordance);
 $('concordance-form').addEventListener('submit',async e=>{e.preventDefault();const token=++searchID,needle=normalizedWords($('concordance-query').value),version=$('concordance-translation').value,scope=$('concordance-scope').value,mode=$('concordance-mode').value;if(!needle){$('concordance-status').textContent='Enter words to search.';return}
  $('concordance-status').textContent='Loading complete Bible and searching verses…';$('concordance-result').replaceChildren();$('concordance-more').hidden=true;
- try{const data=await api(version+'/complete.simple.json');if(token!==searchID)return;const matches=[];let verses=0;for(const b of data.books||[]){const bi=bookRows.findIndex(x=>x[0]===b.id);if(bi<0||scope==='OT'&&bi>=39||scope==='NT'&&bi<39)continue;for(const item of b.chapters||[]){const c=item.chapter;for(const v of c?.content||[]){if(v.type!=='verse'||typeof v.text!=='string')continue;verses++;const hay=' '+normalizedWords(v.text)+' ';const match=mode==='terms'?needle.split(' ').every(w=>hay.includes(' '+w+' ')):hay.includes(' '+needle+' ');if(match)matches.push({ref:books[b.id].name+' '+c.number+':'+v.number,text:v.text})}}}if(!verses)throw Error('No corpus');concordanceMatches=matches;concordanceShown=0;$('concordance-status').textContent=matches.length.toLocaleString()+' matching verses across '+verses.toLocaleString()+' searched verses · '+$('concordance-translation').selectedOptions[0].textContent+'.';showConcordance();if(!matches.length)$('concordance-result').append(el('p','No matches. Try a shorter phrase or alternate translation.'))}catch{if(token===searchID)$('concordance-status').textContent='The full Bible could not be downloaded. Try again when connected, or use an external concordance.'}
+ try{const data=await api(version+'/complete.simple.json');if(token!==searchID)return;const matches=[];let verses=0;for(const b of data.books||[]){const bi=bookRows.findIndex(x=>x[0]===b.id);if(bi<0||scope==='OT'&&bi>=39||scope==='NT'&&bi<39)continue;for(const item of b.chapters||[]){const c=item.chapter;for(const v of c?.content||[]){if(v.type!=='verse'||typeof v.text!=='string')continue;verses++;const hay=' '+normalizedWords(v.text)+' ';const match=mode==='terms'?needle.split(' ').every(w=>hay.includes(' '+w+' ')):hay.includes(' '+needle+' ');if(match)matches.push({ref:books[b.id].name+' '+c.number+':'+v.number,text:v.text})}}}if(!verses)throw Error('No corpus');concordanceMatches=matches;concordanceShown=0;$('concordance-status').textContent=matches.length.toLocaleString()+' matching verses across '+verses.toLocaleString()+' searched verses · '+$('concordance-translation').selectedOptions[0].textContent+'.';showConcordance();if(!matches.length)$('concordance-result').append(el('p','No matches. Try a shorter phrase or alternate translation.'))}catch{if(token===searchID)$('concordance-status').textContent='The full Bible could not be downloaded. Try again when connected.'}
 });

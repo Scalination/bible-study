@@ -140,92 +140,12 @@ window.ThresholdLibrary={
       "Search the original teaching index"
     ],
     [
-      "Prayer & suffering",
-      "Sermons",
-      "Desiring God",
-      "Messages on suffering",
-      "https://www.desiringgod.org/topics/suffering/messages?sort=views",
-      "Suffering, grief and hope; Reformed perspective"
-    ],
-    [
-      "Christian life",
-      "Sermons",
-      "Charles Spurgeon",
-      "Sermons by Scripture",
-      "https://www.spurgeon.org/sermons/scripture",
-      "Historical sermons indexed by Bible book"
-    ],
-    [
-      "Jesus & salvation",
-      "Sermons",
-      "Charles Spurgeon",
-      "The Spurgeon Library",
-      "https://www.spurgeon.org/",
-      "Historic Baptist sermons and writings"
-    ],
-    [
       "Church & ministry",
       "Video",
       "Mike Winger",
       "Women in ministry: examining the debate",
       "https://www.youtube.com/watch?v=3HQSlQLYQsE",
       "Opening installment"
-    ],
-    [
-      "Bible & apologetics",
-      "Course",
-      "BiblicalTraining · BiblicalTraining.org",
-      "Foundations",
-      "https://www.biblicaltraining.org/programs/foundations",
-      "Open the course at BiblicalTraining.org."
-    ],
-    [
-      "Bible & apologetics",
-      "Course",
-      "Bert Downs · BiblicalTraining.org",
-      "Bible Survey",
-      "https://www.biblicaltraining.org/learn/foundations/bl100-bible-survey-a-big-screen-perspective",
-      "Open the course at BiblicalTraining.org."
-    ],
-    [
-      "Bible & apologetics",
-      "Course",
-      "Paul House · BiblicalTraining.org",
-      "Understanding the Old Testament",
-      "https://www.biblicaltraining.org/learn/academy/ot101-understanding-the-old-testament",
-      "Open the course at BiblicalTraining.org."
-    ],
-    [
-      "Bible & apologetics",
-      "Course",
-      "Carl Laney · BiblicalTraining.org",
-      "New Testament Overview",
-      "https://www.biblicaltraining.org/learn/foundations/nt100-new-testament-overview",
-      "Open the course at BiblicalTraining.org."
-    ],
-    [
-      "Bible & apologetics",
-      "Course",
-      "Bill Mounce · BiblicalTraining.org",
-      "Survey of the New Testament",
-      "https://www.biblicaltraining.org/learn/academy/nt120-survey-of-the-new-testament",
-      "Open the course at BiblicalTraining.org."
-    ],
-    [
-      "Bible & apologetics",
-      "Course",
-      "Thomas Schreiner · BiblicalTraining.org",
-      "Biblical Theology",
-      "https://www.biblicaltraining.org/learn/institute/survey-of-biblical-theology-bt504",
-      "Open the course at BiblicalTraining.org."
-    ],
-    [
-      "Bible & apologetics",
-      "Course",
-      "Todd Miles · BiblicalTraining.org",
-      "Hermeneutics",
-      "https://www.biblicaltraining.org/learn/pastoral-internship/nt310-hermeneutics",
-      "Open the course at BiblicalTraining.org."
     ]
   ],
   "questions": [
@@ -1381,98 +1301,6 @@ window.ThresholdLibrary={
       ]
     }
   ],
-  "sources": [
-    [
-      "Classic commentary",
-      "Matthew Henry (complete)",
-      "https://www.blueletterbible.org/commentaries/mhc",
-      "Detailed Protestant devotional exposition; publisher index."
-    ],
-    [
-      "Classic commentary",
-      "Calvin's Commentaries",
-      "https://ccel.org/c/calvin/commentaries/home.html",
-      "Historical Reformed exposition; CCEL explicitly identifies these files as public domain."
-    ],
-    [
-      "Commentary directory",
-      "Blue Letter Bible",
-      "https://www.blueletterbible.org/commentaries/",
-      "Classic and contemporary commentaries, original-language tools."
-    ],
-    [
-      "Commentary directory",
-      "Bible Hub",
-      "https://biblehub.com/commentaries/",
-      "Multiple verse-by-verse commentaries."
-    ],
-    [
-      "Modern commentary",
-      "Enduring Word",
-      "https://enduringword.com/bible-commentary/",
-      "David Guzik; modern evangelical commentary, link only."
-    ],
-    [
-      "Historical commentary",
-      "Historical Christian Faith",
-      "https://historicalchristian.faith/",
-      "Patristic and historical commentary by Scripture."
-    ],
-    [
-      "Classic library",
-      "Christian Classics Ethereal Library",
-      "https://ccel.org/",
-      "Theological texts and historical works."
-    ],
-    [
-      "Original languages",
-      "STEP Bible",
-      "https://www.stepbible.org/",
-      "Hebrew and Greek research, definitions, morphology."
-    ],
-    [
-      "Scripture",
-      "World English Bible",
-      "https://ebible.org/engwebp/",
-      "Public-domain modern English translation."
-    ],
-    [
-      "Scripture",
-      "Berean Standard Bible",
-      "https://bereanbible.com/",
-      "Public-domain modern English Bible and interlinear material."
-    ],
-    [
-      "Cross-references",
-      "OpenBible.info",
-      "https://www.openbible.info/labs/cross-references/",
-      "Verse cross-reference source; links are suggestions, not proof."
-    ],
-    [
-      "Question library",
-      "BibleThinker",
-      "https://biblethinker.org/search/",
-      "Mike Winger's searchable videos and Q&A."
-    ],
-    [
-      "Creeds",
-      "Council of Nicaea",
-      "https://www.newadvent.org/fathers/3801.htm",
-      "Historic creed and council material."
-    ],
-    [
-      "Sermons",
-      "The Spurgeon Library",
-      "https://www.spurgeon.org/",
-      "Historical sermons and Scripture-based browsing."
-    ],
-    [
-      "Sermons",
-      "Desiring God",
-      "https://www.desiringgod.org/topics/suffering/messages?sort=views",
-      "Modern sermons/messages; Reformed perspective."
-    ]
-  ],
   "approved": [
     [
       "matthew-henry",
@@ -1524,34 +1352,14 @@ window.ThresholdLibrary={
       "Teaching series and biblical Q&A"
     ],
     [
-      "BiblicalTraining.org",
-      "https://www.biblicaltraining.org/",
-      "Bible courses, lectures and study programs"
+      "Got Questions Ministries · videos",
+      "https://www.youtube.com/@gotquestions/videos",
+      "Short video answers and conversations about Scripture"
     ],
     [
-      "BibleProject",
-      "https://bibleproject.com/explore/book-overviews/",
-      "Visual introductions to biblical books"
-    ],
-    [
-      "The Spurgeon Library",
-      "https://www.spurgeon.org/",
-      "Historical sermons"
-    ],
-    [
-      "STEP Bible",
-      "https://www.stepbible.org/",
-      "Original-language research"
-    ],
-    [
-      "Enduring Word",
-      "https://enduringword.com/bible-commentary/",
-      "Verse-by-verse teaching"
-    ],
-    [
-      "Christian Classics Ethereal Library",
-      "https://ccel.org/",
-      "Historical Christian writings"
+      "Got Questions",
+      "https://www.gotquestions.org/",
+      "Browse questions by subject"
     ]
   ],
   "reviews": [
@@ -1563,55 +1371,11 @@ window.ThresholdLibrary={
       "1 Timothy 6:3-10"
     ],
     [
-      "Shawn Bolz and Bethel leadership",
-      "https://www.bethel.com/news/an-important-letter-from-bill-kris-and-dann-on-behalf-of-bethel-leadership",
-      "Bethel leadership’s public response",
-      "Bethel’s leaders acknowledge shortcomings in discipline and communication. What should a church do when a prophetic claim is challenged?",
-      "1 Corinthians 14:29"
-    ],
-    [
       "Evaluating prophetic claims",
       "https://biblethinker.org/exposing-false-prophets-cover-up-culture/",
       "Mike Winger’s review series",
       "Distinguish documented words, allegations and a reviewer’s conclusions. What would change your assessment?",
       "1 Thessalonians 5:19-22"
-    ]
-  ],
-  "courses": [
-    [
-      "Foundations",
-      "BiblicalTraining",
-      "https://www.biblicaltraining.org/programs/foundations"
-    ],
-    [
-      "Bible Survey",
-      "Bert Downs",
-      "https://www.biblicaltraining.org/learn/foundations/bl100-bible-survey-a-big-screen-perspective"
-    ],
-    [
-      "Understanding the Old Testament",
-      "Paul House",
-      "https://www.biblicaltraining.org/learn/academy/ot101-understanding-the-old-testament"
-    ],
-    [
-      "New Testament Overview",
-      "Carl Laney",
-      "https://www.biblicaltraining.org/learn/foundations/nt100-new-testament-overview"
-    ],
-    [
-      "Survey of the New Testament",
-      "Bill Mounce",
-      "https://www.biblicaltraining.org/learn/academy/nt120-survey-of-the-new-testament"
-    ],
-    [
-      "Biblical Theology",
-      "Thomas Schreiner",
-      "https://www.biblicaltraining.org/learn/institute/survey-of-biblical-theology-bt504"
-    ],
-    [
-      "Hermeneutics",
-      "Todd Miles",
-      "https://www.biblicaltraining.org/learn/pastoral-internship/nt310-hermeneutics"
     ]
   ],
   "movies": {
@@ -1636,7 +1400,8 @@ window.ThresholdLibrary={
       "Part 1"
     ],
     "https://biblethinker.org/romans/": [
-      "hRwWLeKhViQ", "Romans overview"
+      "hRwWLeKhViQ",
+      "Romans overview"
     ],
     "https://biblethinker.org/hebrews/": [
       "zq-Nx9bCBJ8",
@@ -1659,10 +1424,12 @@ window.ThresholdLibrary={
       "Part 1"
     ],
     "https://biblethinker.org/marriage-divorce-remarriage/": [
-      "H8PFVZgIQ2w", "1 Peter 3:1–6"
+      "H8PFVZgIQ2w",
+      "1 Peter 3:1–6"
     ],
     "https://biblethinker.org/past-qa-sessions/": [
-      "7eExtYuAgB8", "Jesus and prophecy"
+      "7eExtYuAgB8",
+      "Jesus and prophecy"
     ],
     "https://www.youtube.com/watch?v=3HQSlQLYQsE": [
       "3HQSlQLYQsE",
@@ -1738,12 +1505,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=_HvUEwtB_rs"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "In the Beginning Was the Word",
-      "https://www.desiringgod.org/messages/in-the-beginning-was-the-word"
-    ],
-    [
       "Video",
       "BibleProject",
       "John 1–12 · book overview",
@@ -1756,12 +1517,6 @@ window.ThresholdLibrary.questionMedia = {
       "Mike Winger",
       "The personhood and deity of the Holy Spirit",
       "https://www.youtube.com/watch?v=28HVFJttJiQ"
-    ],
-    [
-      "Sermon",
-      "John Piper",
-      "The Holy Spirit: He Is God!",
-      "https://www.desiringgod.org/messages/the-holy-spirit-he-is-god"
     ],
     [
       "Video",
@@ -1784,12 +1539,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=cocdaAhBIVE"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "But God…",
-      "https://www.desiringgod.org/messages/but-god"
-    ],
-    [
       "Video",
       "BibleProject",
       "Ephesians · book overview",
@@ -1802,12 +1551,6 @@ window.ThresholdLibrary.questionMedia = {
       "Voddie Baucham",
       "Can Christians lose their salvation?",
       "https://www.youtube.com/watch?v=E7DUH7Y128Y"
-    ],
-    [
-      "Sermon",
-      "John Piper",
-      "When Is Saving Repentance Impossible?",
-      "https://www.desiringgod.org/messages/when-is-saving-repentance-impossible"
     ],
     [
       "Video",
@@ -1830,12 +1573,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=Ng0HMOs7ky0"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "Christ Died for Our Sins That We Might Die to Sin",
-      "https://www.desiringgod.org/messages/christ-died-for-our-sins-that-we-might-die-to-sin"
-    ],
-    [
       "Video",
       "Got Questions",
       "Why Jesus took our place",
@@ -1856,12 +1593,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=zQLazbgz90c"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "The Locust Horde and the Day of the Lord",
-      "https://www.desiringgod.org/messages/the-locust-horde-and-the-day-of-the-lord"
-    ],
-    [
       "Video",
       "Got Questions",
       "Background · What is the day of the Lord?",
@@ -1874,18 +1605,6 @@ window.ThresholdLibrary.questionMedia = {
       "Southern Seminary",
       "Three readings of the millennium in Revelation 20",
       "https://www.youtube.com/watch?v=rEUtpIvjexU"
-    ],
-    [
-      "Sermon",
-      "S. Lewis Johnson",
-      "The Millennial Kingdom of Christ",
-      "https://sljinstitute.net/revelation/the-millennial-kingdom-of-christ/"
-    ],
-    [
-      "Panel",
-      "Desiring God",
-      "Three views in conversation · An Evening of Eschatology",
-      "https://www.desiringgod.org/interviews/an-evening-of-eschatology"
     ],
     [
       "Video",
@@ -1906,12 +1625,6 @@ window.ThresholdLibrary.questionMedia = {
       "Mike Winger",
       "Evaluating prophecy in Daniel 7–8",
       "https://www.youtube.com/watch?v=VfQCgNLV6Rw"
-    ],
-    [
-      "Sermon",
-      "Alistair Begg",
-      "Getting the Picture · Daniel 7",
-      "https://www.truthforlife.org/resources/sermon/getting-picture/"
     ],
     [
       "Video",
@@ -1940,12 +1653,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=qoGKJEENngc"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "Why the Law Was Given",
-      "https://www.desiringgod.org/messages/why-the-law-was-given"
-    ],
-    [
       "Video",
       "Got Questions",
       "Must Christians obey the Old Testament law?",
@@ -1964,12 +1671,6 @@ window.ThresholdLibrary.questionMedia = {
       "Got Questions",
       "What does Scripture say about women pastors?",
       "https://www.youtube.com/watch?v=qg2iTPv7YXI"
-    ],
-    [
-      "Sermon",
-      "John Piper",
-      "Women in Ministry · with Portuguese interpretation",
-      "https://www.desiringgod.org/messages/women-in-ministry-with-portuguese-interpretation"
     ],
     [
       "Video",
@@ -2004,12 +1705,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=DjB1P3bPsi8"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "When Will Prophecy Cease?",
-      "https://www.desiringgod.org/messages/when-will-prophecy-cease"
-    ],
-    [
       "Video",
       "BibleProject",
       "1 Corinthians · book overview",
@@ -2028,18 +1723,6 @@ window.ThresholdLibrary.questionMedia = {
       "Robert Furrow",
       "Love and respect in Ephesians 5",
       "https://www.youtube.com/watch?v=4Aotvgt4vd0"
-    ],
-    [
-      "Sermon",
-      "Alistair Begg",
-      "A Word to Wives",
-      "https://www.truthforlife.org/resources/sermon/word-wives/video/"
-    ],
-    [
-      "Sermon",
-      "Alistair Begg",
-      "A Word to Husbands · Part 1",
-      "https://www.truthforlife.org/resources/sermon/word-husbands-part-one/video/"
     ],
     [
       "Video",
@@ -2068,12 +1751,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=Fr1_lS-RgQA"
     ],
     [
-      "Sermon",
-      "John Piper",
-      "Subjected to Futility in Hope · Part 1",
-      "https://www.desiringgod.org/messages/subjected-to-futility-in-hope-part-1"
-    ],
-    [
       "Video",
       "Got Questions",
       "Why do innocent people suffer?",
@@ -2094,12 +1771,6 @@ window.ThresholdLibrary.questionMedia = {
       "https://www.youtube.com/watch?v=gr6YjbQr9gA"
     ],
     [
-      "Sermon",
-      "Tim Keller",
-      "The Song of Creation",
-      "https://gospelinlife.com/sermon/the-song-of-creation/"
-    ],
-    [
       "Video",
       "BibleProject",
       "What is Genesis 1 about?",
@@ -2113,10 +1784,179 @@ window.ThresholdLibrary.questionMedia = {
     ]
   ]
 };
+window.ThresholdLibrary.reading = {
+  "Is Jesus fully God?": [
+    [
+      "Putting Jesus in His Place",
+      "Robert M. Bowman Jr. & J. Ed Komoszewski",
+      "Trace the names, actions and honors attributed to Jesus."
+    ],
+    [
+      "Delighting in the Trinity",
+      "Michael Reeves",
+      "Explore how the Son relates to the Father."
+    ]
+  ],
+  "Is the Holy Spirit a person or merely a force?": [
+    [
+      "The Holy Spirit",
+      "Sinclair B. Ferguson",
+      "Study how the Spirit speaks and acts throughout Scripture."
+    ],
+    [
+      "Delighting in the Trinity",
+      "Michael Reeves",
+      "Consider the Spirit’s role in the life of the Trinity."
+    ]
+  ],
+  "What does salvation by grace through faith mean?": [
+    [
+      "What Is the Gospel?",
+      "Greg Gilbert",
+      "Follow the connection between sin, faith and the grace of God."
+    ],
+    [
+      "The Cross of Christ",
+      "John Stott",
+      "Examine why forgiveness rests on the work of Christ."
+    ]
+  ],
+  "Can a Christian lose salvation?": [
+    [
+      "Four Views on Eternal Security",
+      "Zondervan Counterpoints",
+      "Compare four readings of biblical promises and warnings."
+    ],
+    [
+      "Knowing God",
+      "J. I. Packer",
+      "Read the chapters on adoption and assurance alongside Romans 8."
+    ]
+  ],
+  "Why did Jesus die?": [
+    [
+      "The Cross of Christ",
+      "John Stott",
+      "Study atonement, forgiveness and reconciliation."
+    ],
+    [
+      "What Is the Gospel?",
+      "Greg Gilbert",
+      "See how Jesus’ death and resurrection fit into the gospel."
+    ]
+  ],
+  "Has Joel 2 already been fulfilled?": [
+    [
+      "Joel & Amos",
+      "David Allan Hubbard",
+      "Follow Joel’s argument through the locusts, restoration and outpouring of the Spirit."
+    ],
+    [
+      "The Message of Joel, Micah & Habakkuk",
+      "David Prior",
+      "Compare Joel’s day of the Lord with the other prophets and Acts 2."
+    ]
+  ],
+  "Is the millennium literal or symbolic?": [
+    [
+      "Three Views on the Millennium and Beyond",
+      "Zondervan Counterpoints",
+      "Compare three interpretations of the thousand years."
+    ],
+    [
+      "Revelation Four Views: A Parallel Commentary",
+      "Steve Gregg",
+      "Read four approaches side by side at Revelation 20."
+    ]
+  ],
+  "How can I evaluate biblical prophecy?": [
+    [
+      "How to Read the Bible for All Its Worth",
+      "Gordon D. Fee & Douglas Stuart",
+      "Learn how prophetic language works in its original setting."
+    ],
+    [
+      "The Message of Joel, Micah & Habakkuk",
+      "David Prior",
+      "Practice reading warnings and promises in three prophetic books."
+    ]
+  ],
+  "How should Christians understand the Old Testament law?": [
+    [
+      "Five Views on Law and Gospel",
+      "Zondervan Counterpoints",
+      "Compare five views of how Mosaic law applies to Christians."
+    ],
+    [
+      "How to Read the Bible for All Its Worth",
+      "Gordon D. Fee & Douglas Stuart",
+      "Study the purpose of law within Israel’s covenant."
+    ]
+  ],
+  "Can women serve as pastors or elders?": [
+    [
+      "Two Views on Women in Ministry",
+      "Zondervan Counterpoints",
+      "Compare the arguments for and against women serving as elders."
+    ],
+    [
+      "How to Read the Bible for All Its Worth",
+      "Gordon D. Fee & Douglas Stuart",
+      "Work through how context shapes the reading of New Testament letters."
+    ]
+  ],
+  "Do spiritual gifts continue today?": [
+    [
+      "Are Miraculous Gifts for Today? Four Views",
+      "Wayne Grudem, editor",
+      "Compare four positions on the continuation of miraculous gifts."
+    ],
+    [
+      "The Holy Spirit",
+      "Sinclair B. Ferguson",
+      "Place gifts in the wider context of the Spirit’s work."
+    ]
+  ],
+  "What does biblical marriage require of spouses?": [
+    [
+      "The Meaning of Marriage",
+      "Timothy & Kathy Keller",
+      "Explore covenant, friendship and service in Ephesians 5."
+    ],
+    [
+      "Marriage: 6 Gospel Commitments Every Couple Needs to Make",
+      "Paul David Tripp",
+      "Turn forgiveness and faithfulness into everyday practices."
+    ]
+  ],
+  "Why does God allow suffering?": [
+    [
+      "Walking with God through Pain and Suffering",
+      "Timothy Keller",
+      "Consider the problem of evil and how to care for people in pain."
+    ],
+    [
+      "The Cross of Christ",
+      "John Stott",
+      "Explore what the crucifixion reveals about God and suffering."
+    ]
+  ],
+  "How should Genesis 1 be interpreted?": [
+    [
+      "Reading Genesis 1–2: An Evangelical Conversation",
+      "J. Daryl Charles, editor",
+      "Compare evangelical readings of the opening chapters of Genesis."
+    ],
+    [
+      "The Lost World of Genesis One",
+      "John H. Walton",
+      "Examine Walton’s proposal about creation and function in the ancient world."
+    ]
+  ]
+};
 // Reuse the same verified video addresses in Watch & Learn.
 {
  const d=window.ThresholdLibrary;
- d.guides.splice(1,0,['Got Questions Ministries · videos','https://www.youtube.com/@gotquestions/videos','Short video answers and conversations about Scripture'],['BibleProject · animated videos','https://bibleproject.com/videos/','Book overviews, biblical themes and visual guides']);
  const seen=new Set(d.media.map(x=>x[4]));
  for(const [topic,question] of d.questions){
   for(const [format,teacher,title,url] of d.questionMedia[question]||[]){
@@ -2125,4 +1965,17 @@ window.ThresholdLibrary.questionMedia = {
    d.movies[url]=[url.split('v=')[1],'Play video']
   }
  }
+}
+
+{
+ const d=window.ThresholdLibrary;
+ const allowed=new Set(Object.keys(d.publishers).map(id=>'https://www.youtube.com/watch?v='+id));
+ for(const address of [...d.media.map(x=>x[4]),...d.guides.map(x=>x[1]),...d.reviews.map(x=>x[1])]){
+  if(/^https:\/\/(?:biblethinker\.org|www\.gotquestions\.org)\/[\w/-]*$/.test(address))allowed.add(address)
+ }
+ allowed.add('https://www.youtube.com/@gotquestions/videos');
+ d.amazon=(title,author)=>'https://www.amazon.com/s?i=stripbooks&k='+encodeURIComponent(title+' '+author.replace(', editor','').replaceAll('&',' '));
+ for(const pair of Object.values(d.reading))for(const book of pair)allowed.add(d.amazon(...book));
+ // Exact matches also apply to restored bookmarks and data from remote catalogs.
+ d.canLink=url=>allowed.has(url)
 }

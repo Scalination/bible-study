@@ -230,3 +230,11 @@ button.dash-row:hover,.dash-action:hover{text-decoration:underline;cursor:pointe
 #timeline .time-detail{border-top:1px solid var(--line)}
 #timeline .time-detail summary{padding:10px 0;font-size:14px}
 @media(max-width:680px){#timeline .context-panel{padding:0 9px 8px}#timeline .time-tools select{font-size:16px}#timeline .time-tools button{min-height:42px}#timeline>.context-panel h3{font-size:20px}}
+
+.books-for-question summary{cursor:pointer;color:var(--link)}
+.books-for-question svg{width:18px;height:18px;vertical-align:middle;margin-right:7px}
+.books-for-question .recommendation{padding:14px 0;border-top:1px solid var(--line)}
+.recommendation h4{font-size:1.05rem;line-height:1.3;margin:0 0 4px}
+.recommendation small{color:var(--link)}
+.recommendation p{font-size:.94rem;line-height:1.5;margin:8px 0}
+.recommendation .lesson-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
