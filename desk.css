@@ -71,3 +71,15 @@ main{width:100%;min-width:0}main:has(#studio:not([hidden])){max-width:none;paddi
 #pop label{display:block;font-size:13px;margin:8px 0}#pop label input,#pop label select{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px}
 @media(max-width:680px){.organizer .orgButton{max-width:55%;flex:1 1 45%}.organizer select{flex-basis:35%;max-width:44%;min-width:0}.organizer button{font-size:12px;padding:6px}.organizer #saveState{font-size:11px}.organizer button:first-child{order:1}.organizer #saveState{order:2}.organizer button.primary{order:3}#type-settings select{font-size:16px}}
 .floating .tagNote{z-index:1}.study-tree .secondary:hover{background:var(--soft)}.night #pop label input{color:var(--ink)}
+
+.prose{white-space:pre-line}
+#memory{max-width:900px;margin:auto;overflow-wrap:anywhere}
+#memory .tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#memory select{max-width:100%}
+.memory-sheet{margin-top:24px;border:1px solid var(--line);border-top:4px solid #bb965d;border-radius:14px;padding:clamp(16px,4vw,44px);background:var(--paper)}
+.memory-sheet textarea{box-sizing:border-box;width:100%;border:1px solid var(--line);background:transparent;color:inherit;padding:14px;font:18px/1.55 var(--serif);border-radius:8px}
+.memory-sheet .recall{font:var(--text-size,21px)/var(--leading,1.7) var(--text-face,Georgia,serif);color:inherit;margin:1em 0}
+.memory-line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}
+.memory-line h3{margin:0 0 6px}
+#memory mark{background:#ffdfa8;color:#492a11}
+@media(max-width:680px){#memory button{min-height:42px}#nav.expanded{max-height:60dvh;overflow-y:auto}}

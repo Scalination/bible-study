@@ -53,7 +53,7 @@ function account(next){
  box('Your study space',mode,E('p','Local profiles stay on this device. Keep a backup and remember your password. There is no password recovery.'),name,pass,error,bar(B('Sign in',()=>login(false),'primary'),B('Create profile',()=>login(true))),restore);pass.onkeydown=e=>{if(e.key==='Enter')login(false)}
 }
 $('account').onclick=()=>account();
-function draw(){ $('account').textContent=session?session.name+' · Account':dirty?'Guest · Save profile':'Sign in';studio();shelf() }
+function draw(){ $('account').textContent=session?session.name+' · Account':dirty?'Guest · Save profile':'Sign in';studio();shelf();memoryHome() }
 function changed(){draw();save()}
 function saveResource(item){
  let list=select(data.folders,data.folders.indexOf(folder),()=>{}),input=field('Or create a category');
@@ -67,11 +67,110 @@ function shelf(){
  if(!list.children.length)list.append(E('p','Choose ☆ Save on a resource or bookmark a passage to collect it here.'))
 }
 const colors=['Gold','Mint','Rose','Blue','Clear'];
-function rowItem(row){let ref=books[current.id].name+' '+current.chapter+':'+row.dataset.verse;return {ref,style:readingStyle,text:row.querySelector('div span').textContent,version:$('scripture-credit').textContent.includes('fallback')?'KJV':$('translation').value}}
+
+let deck='',owner;
+const cards=()=>data.memory??=[];
+const due=c=>c.next<=Date.now();
+const collections=()=>[...new Set(cards().map(c=>c.deck))];
+function addMemory(ref='',version=$('translation').value){
+ const profile=data,input=field('Verse or range',ref),pick=$('translation').cloneNode(true);
+ pick.id='memory-version';pick.value=version;if(!pick.value)pick.selectedIndex=0;
+ const group=field('Collection',deck||'My verses'),opts=E('datalist'),info=E('p');
+ opts.id='collections';group.setAttribute('list',opts.id);group.maxLength=60;
+ for(let n of collections())opts.append(new Option(n,n));
+ function label(title,node){let l=E('label',title);l.append(node);return l}
+ info.role='status';
+ const submit=B('Add to Memory',async()=>{
+  const r=parseRef(input.value),name=group.value.trim(),v=pick.value;
+  if(!r||!name){info.textContent='Enter a collection and a passage like Psalm 23:1–3.';return}
+  submit.disabled=true;info.textContent='Finding passage…';
+  try{
+   let verses=chapterVerses(await api(v+'/'+r.id+'/'+r.chapter+'.simple.json')).filter(x=>!r.start||x.number>=r.start&&x.number<=r.end);
+   if(data!==profile||!submit.isConnected||!pop.open)return;
+   if(!verses.length||r.start&&(verses[0].number!==r.start||verses.at(-1).number!==r.end)){info.textContent='Check the verse numbers for this translation.';return}
+   let title=refText(r),found=cards().find(c=>c.deck===name&&c.version===v&&c.ref===title);
+   if(!found){cards().push({id:uid(),ref:title,version:v,deck:name,text:verses.map(x=>x.text).join(' '),next:0,count:0,days:0});save()}
+   deck=name;pop.close();navigate('memory');memoryHome();flash(found?'Already in this collection':title+' added to '+name);
+  }catch{info.textContent='Unable to load that passage. Check your connection and try again.'}finally{submit.disabled=false}
+ },'primary');
+ box('Memorize Scripture',label('Verse, range or chapter',input),label('Translation',pick),label('Choose or name a collection',group),opts,info,submit);input.select()
+}
+$('memorize').onclick=()=>addMemory(refText(current),$('scripture-credit').textContent.includes('fallback')?'eng_kjv':$('translation').value);
+function memoryHome(){
+ if(owner!==data){deck='';owner=data}
+ const root=$('memory'),all=cards(),names=collections();
+ if(!names.includes(deck))deck='';
+ const group=all.filter(c=>!deck||c.deck===deck).sort((a,b)=>a.next-b.next),ready=group.filter(due);
+ const pick=select(['All collections',...names],names.indexOf(deck)+1,i=>{deck=names[i-1]||'';memoryHome()});pick.ariaLabel='Filter collections';
+ root.replaceChildren(E('p','SCRIPTURE MEMORY','eyebrow'),E('h2',all.length?ready.length+' due for review':'Keep a passage close'));
+ let tools=bar(B('＋ Add passage',()=>addMemory(),'primary'));
+ if(all.length)tools.prepend(pick);
+ if(ready.length)tools.prepend(B('Review due',()=>practice(ready,0,2),'primary'));
+ root.append(tools);
+ if(!session)root.append(E('p','Guest practice is temporary. Create a browser profile to keep your progress.'));
+ if(!all.length){
+  const starter=E('article',null,'memory-sheet');
+  starter.append(E('h3','Start with a verse'),E('p','Read it aloud, hide words, then try typing from memory.'),bar(...['John 3:16','Psalm 23:1–3','Romans 8:1','Philippians 4:6–7'].map(ref=>B(ref,()=>addMemory(ref)))));root.append(starter)
+ }
+ for(const c of group){
+  let row=E('article',null,'memory-line'),meta=E('div');
+  meta.append(E('h3',c.ref+' · '+c.version),E('small',c.deck+' · '+(due(c)?c.count?'Due now':'New':'Review '+new Date(c.next).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}))+' · '+c.count+' reviews'));
+  row.append(meta,bar(B('Practice',()=>practice([c],0,0)),B('Manage',()=>{
+   let name=field('Collection',c.deck);name.maxLength=60;
+   box(c.ref,name,bar(B('Move',()=>{if(name.value.trim()){deck=c.deck=name.value.trim();pop.close();save();memoryHome()}}),B('Remove',()=>box('Remove '+c.ref+' and its progress?',act('Remove passage',()=>{data.memory=cards().filter(x=>x!==c);save();memoryHome()}),act('Cancel',()=>{})))))
+  })));root.append(row)
+ }
+}
+window.refreshMemory=memoryHome;
+const words=s=>s.toLowerCase().normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu)||[];
+function practice(list,index,step){
+ const c=list[index],root=$('memory'),sheet=E('article',null,'memory-sheet'),expected=words(c.text),line=E('p',null,'recall'),feedback=E('div');
+ feedback.role='status';
+ const modes=['Read','Hide words','First letters','Full recall'];
+ const modesBar=bar(...modes.map((n,i)=>B(n,()=>practice(list,index,i),i===step?'primary':'secondary')));
+ root.replaceChildren(bar(B('← Collections',memoryHome),E('small',c.deck+' · '+(index+1)+' of '+list.length)),E('h2',c.ref+' · '+c.version),modesBar,sheet);
+ line.style.cssText=$('verse-list').style.cssText;
+ sheet.append(line);
+ if(step===0){line.textContent=c.text;sheet.append(B('Hide words →',()=>practice(list,index,1),'primary'));return}
+ function reveal(){
+  line.textContent=c.text;
+  let choices=bar();
+  for(const [grade,days] of [['Again',0],['Hard',1],['Good',Math.max(2,c.days*2)],['Easy',Math.max(4,c.days*3)]]){
+   let interval=Math.min(days,365);
+   choices.append(B(grade+' · '+(interval?interval+'d':'10m'),()=>{
+    c.count++;c.days=interval;c.next=Date.now()+(interval?interval*86400000:600000);save();
+    if(index+1<list.length)practice(list,index+1,2);else{memoryHome();flash('Review recorded')}
+   }))
+  }
+  feedback.append(E('h3','When should this come back?'),choices,bar(B('Retry',()=>practice(list,index,step)),step<3?B(modes[step+1]+' →',()=>practice(list,index,step+1),'primary'):''))
+ }
+ if(step===1){
+  let level=1;
+  function mask(){let i=0;line.textContent=c.text.replace(/[\p{L}\p{M}\p{N}]+/gu,w=>i++%3<level?'＿'.repeat(Math.min(w.length,5)):w)}
+  mask();let more=B('Hide more',()=>{level++;mask();more.disabled=level===3});
+  sheet.append(bar(more,B('Reveal',()=>{more.parentElement.remove();reveal()}),B('First letters →',()=>practice(list,index,2),'primary')))
+ }else{
+  line.textContent=step===2?'Type the first letter of each word. Spaces are optional.':'Type the passage from memory. Capitalization and punctuation are ignored.';
+  let input=E('textarea');input.ariaLabel=modes[step];input.rows=4;input.spellcheck=false;input.autocomplete='off';input.setAttribute('autocorrect','off');
+  const buttons=bar(B('Check answer',()=>{
+   let a=step===2?expected.map(w=>[...w][0]):expected,b=step===2?[...words(input.value).join('')]:words(input.value);
+   if(!b.length){input.focus();return}
+   let hits=0,marks=E('p',null,'recall');
+   a.forEach((w,i)=>{let ok=w===b[i];if(ok)hits++;marks.append(E(ok?'span':'mark',expected[i]),' ')});
+   feedback.append(E('h3',Math.round(100*hits/Math.max(a.length,b.length))+'% · '+hits+' of '+a.length+' positions correct'),marks);
+   if(b.length>a.length)feedback.append(E('p',(b.length-a.length)+' extra entries'));
+   input.readOnly=true;buttons.remove();reveal()
+  },'primary'),B('Reveal',()=>{buttons.remove();input.readOnly=true;reveal()}));
+  sheet.append(input,buttons);input.focus({preventScroll:true})
+ }
+ sheet.append(feedback)
+}
+
+function rowItem(row){let ref=books[current.id].name+' '+current.chapter+':'+row.dataset.verse;let prev=row.previousElementSibling;return {ref,head:prev?.matches(".section-title")?prev.textContent:"",gap:prev?.matches(".para-break"),style:readingStyle,text:row.querySelector('div span').textContent,version:$('scripture-credit').textContent.includes('fallback')?'KJV':$('translation').value}}
 function insert(items){
  if(items.length>1&&['reader','compact'].includes(items[0].style)){
  let first=items[0],last=items.at(-1),r=parseRef(first.ref);r.end=parseRef(last.ref).start;
- let parts=items.map(t=>({ref:t.ref,text:(first.style==='compact'?String(parseRef(t.ref).start).replace(/\d/g,n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])+' ':'')+t.text.trim()}));items=[{...first,ref:refText(r),parts,text:parts.map(x=>x.text).join(' '),width:Math.min(540,Math.max(235,document.documentElement.clientWidth-100))}]
+ let parts=items.map(t=>({ref:t.ref,text:(first.style==='compact'?String(parseRef(t.ref).start).replace(/\d/g,n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[n])+' ':'')+t.text.trim()}));items=[{...first,ref:refText(r),parts,text:parts.map((x,i)=>first.style==='compact'&&items[i].head?'\n\n'+items[i].head+'\n'+x.text:(items[i].gap?'\n\n':' ')+x.text).join('').trim(),width:Math.min(540,Math.max(235,document.documentElement.clientWidth-100))}]
  }
  let p=currentPage();for(let it of items)p.items.push({...it,id:uid(),note:it.note||'',marks:it.marks||[]});tool='Select';navigate('studio');changed();requestAnimationFrame(()=>$('s'+p.items.at(-1)?.id)?.scrollIntoView({block:'nearest',inline:'nearest'}))}
 function clip(){let rows=[...document.querySelectorAll('.verserow')].filter(r=>!current.start||+r.dataset.verse>=current.start&&+r.dataset.verse<=(current.end||current.start));if(rows.length)insert(rows.map(rowItem));else flash('Open a valid passage first.')}
@@ -83,7 +182,7 @@ function menu(it,inside){
  const choices=bar(...colors.map((t,i)=>B(t,()=>{pop.close();it.marks=i===4?[]:[[0,it.text.length,i]];if(inside)changed();else insert([it])},'shade c'+i)));
  box(it.ref,E('p',it.text.slice(0,230)+(it.text.length>230?'…':'')),which,E('small',inside?'Highlight verse':'Highlight and add to notebook'),choices,
  inside?act('Write a note',()=>$('n'+it.id).focus()):act('＋ Add to notebook',()=>insert([it])),
- act('☆ Bookmark',()=>saveResource({title:it.ref,ref:it.ref})),...Object.entries({commentary:'Commentary',refs:'Cross-references',words:'Original words',views:'Interpretations'}).map(([k,v])=>act(v,()=>research(target,k))))
+ act('Memorize',()=>addMemory(target.ref,target.version==='KJV'?'eng_kjv':target.version)),act('☆ Bookmark',()=>saveResource({title:it.ref,ref:it.ref})),...Object.entries({commentary:'Commentary',refs:'Cross-references',words:'Original words',views:'Interpretations'}).map(([k,v])=>act(v,()=>research(target,k))))
 }
 window.verseMenu=row=>menu(rowItem(row),false);
 $('verse-list').oncontextmenu=e=>{let r=e.target.closest('.verserow');if(r){e.preventDefault();window.verseMenu(r)}};
