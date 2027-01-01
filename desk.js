@@ -53,11 +53,11 @@ function account(next){
  box('Your study space',mode,E('p','Local profiles stay on this device. Keep a backup and remember your password. There is no password recovery.'),name,pass,error,bar(B('Sign in',()=>login(false),'primary'),B('Create profile',()=>login(true))),restore);pass.onkeydown=e=>{if(e.key==='Enter')login(false)}
 }
 $('account').onclick=()=>account();
-function draw(){ $('account').textContent=session?session.name+' · Account':dirty?'Guest · Save profile':'Sign in';studio();shelf();memoryHome() }
+function draw(){ $('account').textContent=session?session.name+' · Account':dirty?'Guest · Save profile':'Sign in';studio();shelf();memoryHome();readState();dashboard() }
 function changed(){draw();save()}
 function saveResource(item){
  let list=select(data.folders,data.folders.indexOf(folder),()=>{}),input=field('Or create a category');
- box('Save bookmark',E('p',item.title),list,input,B('Save bookmark',()=>{folder=input.value.trim()||data.folders[list.selectedIndex];if(!data.folders.includes(folder))data.folders.push(folder);if(!data.marks.some(m=>m.folder===folder&&m.title===item.title))data.marks.push({...item,folder});pop.close();changed();flash('Saved to '+folder+(session?'':' · guest session only'))},'primary'))
+ box('Save bookmark',E('p',item.title),list,input,B('Save bookmark',()=>{folder=input.value.trim()||data.folders[list.selectedIndex];if(!data.folders.includes(folder))data.folders.push(folder);if(!data.marks.some(m=>m.folder===folder&&m.title===item.title)){data.marks.push({...item,folder});logStudy("bookmarks")}pop.close();changed();flash('Saved to '+folder+(session?'':' · guest session only'))},'primary'))
 }
 window.saveResource=saveResource;
 function shelf(){
@@ -127,6 +127,33 @@ function memoryHome(){
 window.refreshMemory=memoryHome;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('memory').hidden&&!$('memory').querySelector('.recall'))memoryHome()});
 const words=s=>s.toLowerCase().normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu)||[];
+// Minimize edits first, then prefer paths retaining more matching words.
+function reconcile(a,b){
+ const out=[];let i=0,n=a.length,m=b.length;
+ while(i<n&&i<m&&a[i]===b[i])out.push(['match',i,i++]);
+ while(n>i&&m>i&&a[n-1]===b[m-1]){n--;m--}
+ const width=m-i+1,height=n-i+1,unit=Math.max(width,height)+1;
+ const path=new Uint8Array(width*height),row=Float64Array.from({length:width},(_,j)=>j*unit);
+ for(let x=1;x<height;x++){
+  let diag=row[0];row[0]=x*unit;
+  for(let y=1;y<width;y++){
+   const up=row[y],same=a[i+x-1]===b[i+y-1];
+   const edit=diag+(same?-1:unit),skip=up+unit,extra=row[y-1]+unit;
+   const best=Math.min(edit,skip,extra);
+   path[x*width+y]=best===edit?(same?0:1):best===skip?2:3;
+   row[y]=best;diag=up
+  }
+ }
+ let x=height-1,y=width-1,tail=[];
+ while(x||y){
+  const op=!x?3:!y?2:path[x*width+y];
+  tail.push([['match','wrong','missed','extra'][op],op===3?null:i+--x,op===2?null:i+--y])
+ }
+ while(tail.length)out.push(tail.pop());
+ while(n<a.length)out.push(['match',n++,m++]);
+ return out
+}
+
 function practice(list,index,step){
  clearTimeout(dueTimer);
  const c=list[index],root=$('memory'),sheet=E('article',null,'memory-sheet'),expected=words(c.text),line=E('p',null,'recall'),feedback=E('div');
@@ -143,7 +170,7 @@ function practice(list,index,step){
   for(const [grade,days] of [['Again',0],['Hard',1],['Good',Math.max(2,c.days*2)],['Easy',Math.max(4,c.days*3)]]){
    let interval=Math.min(days,365);
    choices.append(B(grade+' · '+(interval?interval+'d':'10m'),()=>{
-    c.count++;c.days=interval;c.next=Date.now()+(interval?interval*86400000:600000);save();
+    logStudy('reviews');c.count++;c.days=interval;c.next=Date.now()+(interval?interval*86400000:600000);save();
     if(index+1<list.length)practice(list,index+1,2);else{memoryHome();flash('Review recorded')}
    }))
   }
@@ -160,10 +187,19 @@ function practice(list,index,step){
   const buttons=bar(B('Check answer',()=>{
    let a=step===2?expected.map(w=>[...w][0]):expected,b=step===2?[...words(input.value).join('')]:words(input.value);
    if(!b.length){input.focus();return}
-   let hits=0,marks=E('p',null,'recall');
-   a.forEach((w,i)=>{let ok=w===b[i];if(ok)hits++;marks.append(E(ok?'span':'mark',expected[i]),' ')});
-   feedback.append(E('h3',Math.round(100*hits/Math.max(a.length,b.length))+'% · '+hits+' of '+a.length+' positions correct'),marks);
-   if(b.length>a.length)feedback.append(E('p',(b.length-a.length)+' extra entries'));
+   if(b.length>Math.max(4096,a.length*3)){feedback.textContent='That answer is much longer than this passage. Check for extra pasted text.';return}
+   const result=reconcile(a,b),marks=E('p',null,'recall'),counts={match:0,wrong:0,missed:0,extra:0};
+   for(const [kind,i,j] of result){
+    counts[kind]++;
+    const token=E(kind==='match'?'span':kind==='extra'?'del':'mark',kind==='extra'?b[j]:expected[i],kind);
+    if(kind==='wrong')token.prepend(E('del',b[j]),' → ');
+    if(kind==='missed')token.prepend('＋');
+    marks.append(token,' ')
+   }
+   const accuracy=Math.round(100*counts.match/result.length);
+   feedback.replaceChildren(E('h3',accuracy+'% · '+counts.match+' of '+a.length+' correct'),E('small',counts.missed+' missed · '+counts.wrong+' incorrect · '+counts.extra+' extra'),marks);
+   c.score=accuracy;c.attempts=(c.attempts||0)+1;c.checked=Date.now();
+   logStudy('attempts',accuracy);save();
    input.readOnly=true;buttons.remove();reveal()
   },'primary'),B('Reveal',()=>{buttons.remove();input.readOnly=true;reveal()}));
   sheet.append(input,buttons);input.focus({preventScroll:true})
@@ -354,7 +390,7 @@ function openPage(i,write=false){
 }
 function newPage(book,section,layout='Blank',name='New study'){
  const p={book,section,title:name,items:layouts[layout].map((label,i)=>({id:uid(),marks:[],note:label+'\n',rich:[['B',null,null,null,null,[label]],['BR',null,null,null,null,[]]],pos:[22,24+i*185]})),free:true,lines:[]};
- data.pages.push(p);openPage(data.pages.length-1,true);$('studyName').select()
+ logStudy("edits");data.pages.push(p);openPage(data.pages.length-1,true);$('studyName').select()
 }
 function pageForm(kind){
  const p=currentPage(),book=field('Notebook',bookName(p)),section=field('Section',sectionName(p)),title=field('Page name',pageTitle(p)),layout=select(Object.keys(layouts),0,()=>{});
@@ -408,7 +444,7 @@ function historyOf(p){
 }
 function recordChange(){
  const p=currentPage(),h=historyOf(p),now=JSON.stringify(p);
- if(h.last===now)return;
+ if(h.last===now)return;logStudy("edits");
  if(!h.undo.length||!chosen?.isConnected||document.activeElement!==chosen||Date.now()-(h.time||0)>650||h.writer!==chosen){h.undo.push(h.last);if(h.undo.length>30)h.undo.shift()}
  h.time=Date.now();h.writer=chosen;h.last=now;h.redo=[]
 }
@@ -451,5 +487,125 @@ function studio(){chosen=null;kept=null;historyOf(currentPage());
 const observer=new ResizeObserver(entries=>entries.forEach(e=>e.target.repaint?.()));
 function foldText(root){for(let p of root.querySelectorAll('.comm-text p,.card>p'))if(p.textContent.length>300&&!p.dataset.fold){p.dataset.fold='1';p.classList.add('short');let b=B('Read more',()=>{b.textContent=p.classList.toggle('short')?'Read more':'Show less'});p.after(b)}}
 new MutationObserver(()=>foldText(document)).observe(document.querySelector('main'),{childList:true,subtree:true});
-foldText(document);renderNotes();draw()
+// All tracking lives inside the active study profile.
+function studyDay(offset=0){
+ const date=new Date();date.setDate(date.getDate()+offset);
+ return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')
+}
+function logStudy(key,score=0){
+ const day=((data.activity??={})[studyDay()]??={});
+ day[key]=(day[key]||0)+1;
+ if(key==='attempts')day.points=(day.points||0)+score
+}
+const chapterKey=r=>r.id+'-'+r.chapter;
+let loadedRef=null,dashTimer;
+function readState(){
+ const btn=$('finished'),key=chapterKey(current);
+ btn.disabled=!loadedRef||loadedRef.ref!==refText(current);
+ const done=!!data.completed?.[key];
+ btn.textContent=done?'✓ Chapter read':'Mark chapter read';btn.setAttribute('aria-pressed',String(done))
+}
+function rememberReading(){
+ readState();
+ if($('passage').hidden||$('finished').disabled)return;
+ const {ref,version}=loadedRef;
+ if(data.recent?.[0]?.ref===ref&&data.recent[0].version===version)return;
+ data.recent=[{ref,version},...(data.recent||[]).filter(x=>x.ref!==ref)].slice(0,12);
+ if(session)save()
+}
+window.trackPassage=(r,version)=>{loadedRef=r?{ref:refText(r),version}:null;rememberReading()};
+$('finished').onclick=()=>{
+ const key=chapterKey(current),done=data.completed??={};
+ if(done[key])delete done[key];else done[key]=studyDay();
+ readState();save();flash(books[current.id].name+' '+current.chapter+(done[key]?' marked read':' marked unread'))
+};
+function resumeReading({ref,version}){
+ const select=$('translation');
+ if([...select.options].some(o=>o.value===version))select.value=version;
+ else return flash('This translation is unavailable. Try again after translations load.');
+ readReference(ref)
+}
+function dashboard(){
+ clearTimeout(dashTimer);
+ const root=$('dashboard');if(root.hidden)return;
+ const all=cards(),ready=all.filter(due).sort((a,b)=>a.next-b.next),recent=data.recent||[],done=data.completed||{},days=data.activity||{};
+ const completed=Object.keys(done).length,total=bookRows.reduce((sum,r)=>sum+r[2],0);
+ const reviews=all.reduce((n,c)=>n+c.count,0),pages=data.pages;
+ const reads={};for(const day of Object.values(done))reads[day]=(reads[day]||0)+1;
+ const week=Array.from({length:7},(_,i)=>studyDay(i-6));
+ const amount=d=>(reads[d]||0)+(days[d]?.reviews||0)+(days[d]?.attempts||0)+(days[d]?.bookmarks||0)+(days[d]?.edits||0);
+ const today=studyDay(),active=week.filter(amount).length;
+ let streak=0,offset=amount(today)?0:-1;while(amount(studyDay(offset--)))streak++;
+ const header=E('div',null,'dash-intro'),grid=E('div',null,'dash-grid');
+ const title=E('div');title.append(E('p',new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}),'eyebrow'),E('h1',session?session.name+'’s dashboard':'My dashboard'));
+ header.append(title,B(session?'Profile & backup':'Save guest progress',()=>account()));
+ root.replaceChildren(header);
+ if(!session)root.append(E('p','Guest activity lasts for this session. Create a local profile to keep it in this browser.','dash-hint'));
+ const hero=E('article',null,'dash-hero'),lead=E('div');
+ lead.append(E('small','SCRIPTURE MEMORY'),E('h2',ready.length?ready.length+' due for review':all.length?'No reviews due':'Learn a passage'));
+ const start=B(ready.length?'Start review →':all.length?'Practice →':'Add a passage →',()=>{
+  if(!all.length)return addMemory();
+  navigate('memory');if(ready.length)practice(ready,0,2)
+ },'primary');
+ hero.append(lead,start);
+ root.append(hero,grid);
+ function panel(icon,label,action,fn){
+  const section=E('article',null,'dash-panel'),h=E('h2',label);h.prepend(glyph(icon));section.append(h);
+  if(action)section.append(B(action,fn,'dash-action'));
+  grid.append(section);return section
+ }
+ function row(section,label,value,fn){
+  const item=fn?B('',fn,'dash-row'):E('div',null,'dash-row');
+  item.append(E('span',label),E('strong',value));section.append(item)
+ }
+ const activity=panel('dashboard','Last 7 days');
+ activity.append(E('h3',streak+' day streak · '+active+' of 7 days active'));
+ const strip=E('div',null,'dash-week');
+ for(const d of week){
+  const date=new Date(d+'T12:00:00'),label=date.toLocaleDateString(undefined,{weekday:'short'}),count=amount(d);
+  const b=B('',()=>box(date.toLocaleDateString(undefined,{month:'long',day:'numeric'}),E('p',(reads[d]||0)+' chapters marked read'),E('p',(days[d]?.attempts||0)+' scored attempts'),E('p',(days[d]?.reviews||0)+' memory reviews'),E('p',(days[d]?.bookmarks||0)+' bookmarks added'),E('p',days[d]?.edits?'Notebook edited':'No notebook edits')),'dash-day'+(count?' studied':''));
+  b.append(E('small',label),E('strong',date.getDate()));b.ariaLabel=label+' '+date.getDate()+(count?', active':', no activity');strip.append(b)
+ }
+ activity.append(strip,E('small','Select a day for details. Activity tracking starts with this update.'));
+ const memory=panel('memory','Memory','Collections →',()=>navigate('memory'));
+ const sum=k=>week.reduce((n,d)=>n+(days[d]?.[k]||0),0),tries=sum('attempts');
+ row(memory,'Passages · reviews',all.length+' · '+reviews);
+ row(memory,'7-day average score',tries?Math.round(sum('points')/tries)+'%':'No attempts');
+ const weak=all.filter(c=>c.score!=null).sort((a,b)=>a.score-b.score);
+ if(weak.length){
+  const list=E('details');list.append(E('summary','Latest scores · lowest first'));
+  for(const c of weak)row(list,c.ref+' · '+c.deck+' · '+c.version,c.score+'% ↗',()=>{navigate('memory');practice([c],0,2)});
+  memory.append(list)
+ }else memory.append(E('small','Check an answer to start tracking accuracy.'));
+ const reading=panel('reader','Bible reading','Reader →',()=>navigate('passage'));
+ const progress=E('progress');progress.max=total;progress.value=completed;progress.ariaLabel='Chapters marked read';
+ reading.append(E('h3',completed+' of '+total.toLocaleString()+' chapters'),progress);
+ const byBook=E('details');byBook.append(E('summary','Progress by book'));
+ for(const [id,name,max] of bookRows){
+  let count=0,next=0;for(let i=1;i<=max;i++)if(done[id+'-'+i])count++;else if(!next)next=i;
+  row(byBook,name,count+' / '+max+' ↗',()=>readReference(name+' '+(next||1)))
+ }
+ reading.append(byBook,E('small','Mark chapters read in the Reader. Select a book to open its first unread chapter.'));
+ const recentPanel=panel('book','Recently opened');
+ if(!recent.length)recentPanel.append(B('Open Bible',()=>navigate('bible')));
+ for(const r of recent.slice(0,4))row(recentPanel,r.ref,r.version+' ↗',()=>resumeReading(r));
+ const studies=panel('note','Notebooks','All pages →',()=>{navigate('studio');organize()});
+ studies.append(E('small',new Set(pages.map(bookName)).size+' notebooks · '+pages.length+' pages · '+pages.reduce((n,p)=>n+p.items.length,0)+' cards'));
+ for(const p of [...pages].sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||pages.indexOf(b)-pages.indexOf(a)).slice(0,4)){
+  row(studies,(p.pin?'★ ':'')+pageTitle(p),sectionName(p)+' ↗',()=>{openPage(pages.indexOf(p));navigate('studio')})
+ }
+ const marks=panel('bookmark','Bookmarks','Browse →',()=>navigate('saved'));
+ marks.append(E('small',data.marks.length+' saved · '+data.folders.length+' categories'));
+ for(const name of data.folders)row(marks,name,data.marks.filter(x=>x.folder===name).length+' ↗',()=>{folder=name;shelf();navigate('saved')});
+ const next=all.filter(c=>!due(c)).sort((a,b)=>a.next-b.next)[0];
+ if(next)memory.append(E('small','Next review · '+new Date(next.next).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})));
+ const midnight=new Date();midnight.setHours(24,0,0,100);
+ dashTimer=setTimeout(dashboard,Math.max(100,Math.min(+midnight,next?.next||Infinity)-Date.now()+100))
+}
+window.showDashboard=dashboard;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dashboard()});
+
+window.rememberReading=rememberReading;
+if($('verse-list').querySelector('.verserow')&&!$('scripture-credit').textContent.includes('fallback'))loadedRef={ref:refText(current),version:$('translation').value};
+foldText(document);renderNotes();draw();rememberReading()
 })();
