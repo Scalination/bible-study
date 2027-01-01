@@ -548,7 +548,7 @@ function dashboard(){
   navigate('memory');if(ready.length)practice(ready,0,2)
  },'primary');
  hero.append(lead,start);
- root.append(hero,grid);
+ root.append(hero,grid,bar(B('Explore lessons',()=>navigate('teaching')),B('Find study resources',()=>navigate('sources'))));
  function panel(icon,label,action,fn){
   const section=E('article',null,'dash-panel'),h=E('h2',label);h.prepend(glyph(icon));section.append(h);
   if(action)section.append(B(action,fn,'dash-action'));
@@ -589,13 +589,14 @@ function dashboard(){
  const recentPanel=panel('book','Recently opened');
  if(!recent.length)recentPanel.append(B('Open Bible',()=>navigate('bible')));
  for(const r of recent.slice(0,4))row(recentPanel,r.ref,r.version+' ↗',()=>resumeReading(r));
+ const qty=(n,one,many=one+'s')=>n+' '+(n===1?one:many);
  const studies=panel('note','Notebooks','All pages →',()=>{navigate('studio');organize()});
- studies.append(E('small',new Set(pages.map(bookName)).size+' notebooks · '+pages.length+' pages · '+pages.reduce((n,p)=>n+p.items.length,0)+' cards'));
+ studies.append(E('small',qty(new Set(pages.map(bookName)).size,'notebook')+' · '+qty(pages.length,'page')+' · '+qty(pages.reduce((n,p)=>n+p.items.length,0),'card')));
  for(const p of [...pages].sort((a,b)=>Number(!!b.pin)-Number(!!a.pin)||pages.indexOf(b)-pages.indexOf(a)).slice(0,4)){
   row(studies,(p.pin?'★ ':'')+pageTitle(p),sectionName(p)+' ↗',()=>{openPage(pages.indexOf(p));navigate('studio')})
  }
  const marks=panel('bookmark','Bookmarks','Browse →',()=>navigate('saved'));
- marks.append(E('small',data.marks.length+' saved · '+data.folders.length+' categories'));
+ marks.append(E('small',data.marks.length+' saved · '+qty(data.folders.length,'category','categories')));
  for(const name of data.folders)row(marks,name,data.marks.filter(x=>x.folder===name).length+' ↗',()=>{folder=name;shelf();navigate('saved')});
  const next=all.filter(c=>!due(c)).sort((a,b)=>a.next-b.next)[0];
  if(next)memory.append(E('small','Next review · '+new Date(next.next).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})));
