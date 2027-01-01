@@ -161,7 +161,7 @@ function freePage(p,root,top,title,entry,tools){
  let color=E('input');color.type='color';color.value=pen;color.ariaLabel='Drawing color';color.oninput=()=>pen=color.value;
  actions.append(color,B('Undo drawing',()=>{if(p.art.length){p.art.pop();paint();save()}}),B('Home',()=>view.scrollTo(0,0)));
  tools.replaceChildren(...Array.from(tools.children).slice(0,5));tools.append(B('＋ Text',()=>{let x=view.scrollLeft+36,y=view.scrollTop+36;while(p.items.some(i=>Math.abs(i.pos[0]-x)<30&&Math.abs(i.pos[1]-y)<30)){x+=32;y+=48}addText(x,y)}));
- root.replaceChildren(top,title,entry,formatBar(),actions,tools,hint,view);mode(tool);
+ root.replaceChildren(top,title,entry,formatBar(),actions,tools,hint,view);dock(root,entry,actions,tools);mode(tool);
  
  let y=28;
  for(let it of p.items){it.pos??=[22,y];block(it);y=Math.max(y,it.pos[1]+(objects.get(it.id).offsetHeight||200)+22)}
@@ -230,6 +230,19 @@ function formatBar(){
  return strip
 }
 
+
+let openTool='';
+function dock(root,entry,drawTools,marks){
+ let type=root.querySelector('.typebar');let sections=[entry,type,drawTools,marks],names=['Scripture','Format','Draw','Highlight'];
+ if(drawTools&&tool!=='Select'&&matchMedia('(max-width:680px)').matches)openTool='Draw';const menu=bar();menu.classList.add('phoneDock');entry.before(menu);
+ function update(){
+ sections.forEach((section,i)=>{if(!section)return;section.classList.add('panelTool');section.classList.toggle('unfolded',openTool===names[i])});
+ for(let b of menu.children)b.setAttribute('aria-expanded',String(b.textContent===openTool))
+ }
+ sections.forEach((s,i)=>{if(!s)return;let b=B(names[i],()=>{openTool=openTool===names[i]?'':names[i];if(drawTools&&openTool!=='Draw')drawTools.firstElementChild.click();update()},'secondary');b.onmousedown=e=>e.preventDefault();menu.append(b)});
+ if(drawTools){marks.classList.add('freeMarks');const quick=B('＋ Text',()=>{drawTools.firstElementChild.click();marks.lastElementChild.click()},'secondary');quick.ariaLabel='New text card';menu.append(quick)}
+ update()
+}
 function studio(){chosen=null;kept=null;
  let p=currentPage(),root=$('workspace'),title=field('Study title',p.title),state=E('small',session?(dirty?'Saving…':session.token?'Online account':'Local profile · this browser'):'Guest · sign in to keep your work');state.id='saveState';title.oninput=()=>{p.title=title.value;pages.options[page].textContent=p.title;save()};
  let pages=select(data.pages.map(p=>p.title||'Untitled study'),page,i=>{page=i;linkFrom=null;ink=false;studio()});pages.ariaLabel='Choose study';
@@ -243,7 +256,7 @@ function studio(){chosen=null;kept=null;
  const tools=bar(...colors.map((t,i)=>{let b=B(t,()=>highlight(i),'shade c'+i);b.onmousedown=e=>e.preventDefault();return b}),B(ink?'Finish ink':'Draw',()=>{ink=!ink;studio()},ink?'primary':'secondary'),B('Undo line',()=>{p.lines.pop();changed()}),B('＋ Note',()=>{insert([{}]);$('n'+p.items.at(-1).id).focus()}));
  let entry=bar(add,versionPick,stylePick,load);top.prepend(B(p.free?'Lined view':'Freeform view',()=>{p.free=!p.free;tool='Select';ink=false;linkFrom=null;changed()}));if(p.free)return freePage(p,root,top,title,entry,tools);
  let board=E('div',null,'board'),canvas=E('canvas');board.append(canvas);canvas.className=ink?'drawing':'';
- root.replaceChildren(top,title,entry,formatBar(),tools,E('small',linkFrom?'Choose Connect on a second verse.':ink?'Draw with your finger, pen or mouse. Finish ink to resume editing.':'Select words to highlight. Connect two verses or right-click one to research it.'),board);
+ root.replaceChildren(top,title,entry,formatBar(),tools,E('small',linkFrom?'Choose Connect on a second verse.':ink?'Draw with your finger, pen or mouse. Finish ink to resume editing.':'Select words to highlight. Connect two verses or right-click one to research it.'),board);dock(root,entry,null,tools);
  if(!p.items.length)board.append(E('p','Insert Scripture above, add a note, or bring a passage here from the reader.','empty'));
  for(let it of p.items){let card=E('div',null,'sheet');card.id='s'+it.id;let note=editor(it,()=>board.repaint?.());
  let left=E('div');if(it.ref){let body=E('div',null,'quote');body.dataset.item=it.id;formatted(it,body);left.append(bar(B(heading(it),()=>menu(it,true)),B(linkFrom===it.id?'Cancel':it.to?'Unlink':'Connect',()=>{if(linkFrom){if(linkFrom!==it.id)p.items.find(x=>x.id===linkFrom).to=it.id;linkFrom=null}else if(it.to)delete it.to;else linkFrom=it.id;changed()}),B('•••',()=>menu(it,true))),body);left.oncontextmenu=e=>{e.preventDefault();menu(it,true)};if(it.to){let dest=p.items.find(x=>x.id===it.to);if(dest)left.append(B('↳ '+dest.ref,()=>$('s'+it.to).scrollIntoView({block:'center'})))}}

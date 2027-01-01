@@ -38,3 +38,19 @@ main{width:100%;min-width:0}main:has(#studio:not([hidden])){max-width:none;paddi
 @media(max-width:680px){.top{justify-content:space-between;gap:5px}.brand{letter-spacing:.05em}.top .back{font-size:10px}.top #theme,.top #account{margin:0;font-size:11px;min-height:35px}main,main:has(#studio:not([hidden])){padding:12px}.pagehead h1{font-size:30px}.pagehead{margin:4px 0 14px}#nav.expanded button{white-space:normal;overflow-wrap:anywhere}.tools :is(input,select),.filters :is(select,input),.searchbar input,.reader select,.research select{font-size:16px}.filters label{flex:1 1 135px}.searchbar{grid-template-columns:minmax(0,1fr) auto}.searchbar label{display:none}.reader,.research{padding:12px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.tabs button{display:grid;justify-items:center;font-size:11px;white-space:normal;overflow-wrap:anywhere}#reading-style button{flex:1;font-size:11px;padding:8px 2px}#workspace .tools:has(#insert-version)>input{flex-basis:100%}#insert-version,#insert-layout{flex:1 1 40%;min-width:0}#workspace .tools:has(#insert-version) .primary{width:100%}.tools:has([data-tool]){display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.tools:has([data-tool])>*{flex-shrink:0;white-space:nowrap}#workspace #studyName{font-size:22px}.freeview{min-height:350px;max-width:100%}.floating .tools{min-height:38px}.port{width:20px;height:20px}.tools .typebtn{font-size:16px}.typebar select{width:90px}.parallel{gap:6px}.parallel span{overflow-wrap:anywhere;min-width:0}.verserow{overflow-wrap:anywhere}.versions{flex-wrap:wrap}.key-item{font-size:11px}.books-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.volume{overflow-wrap:anywhere}.tools button{overflow-wrap:anywhere}#watch{padding:10px}#watch h2{font-size:18px}}
 
 @media(max-width:680px){#workspace .tools:has(#saveState) select{flex-basis:42%}#saveState{margin-left:0;flex:1 1 50%}.tools:has([data-tool]) button{overflow-wrap:normal}.tools:has([data-tool])>*{min-height:39px}.typebar .typebtn{min-height:39px;min-width:39px}.floating .grip{min-height:0}.pagehead,.card,.sheet,.note{overflow-wrap:anywhere}}
+.phoneDock{display:none}
+@media(max-width:680px){
+#workspace .phoneDock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#workspace .phoneDock button{padding:8px 1px;min-height:40px;font-size:11px;letter-spacing:-.02em}
+.phoneDock [aria-expanded=true]{background:var(--accent);color:#fff}
+#workspace .panelTool:not(.unfolded){display:none}
+#workspace .panelTool.unfolded{flex-wrap:wrap;overflow:visible}
+#workspace .panelTool.unfolded button{min-height:39px}
+
+#workspace .panelTool.unfolded:has(.shade) .shade{display:block}
+#workspace .freeview{height:calc(100dvh - 360px);min-height:330px}
+#workspace .phoneDock:has(button:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+#workspace .freeMarks.unfolded button:last-child{display:none}
+#workspace:has(.sheet) .panelTool.unfolded:has(.shade) button:last-child{display:block}
+#workspace .phoneDock button{overflow-wrap:normal}
+@media(max-width:370px){#workspace .phoneDock button{font-size:10px}}}
