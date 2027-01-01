@@ -159,3 +159,22 @@ button.dash-row:hover,.dash-action:hover{text-decoration:underline;cursor:pointe
 #pop .guitar-editor .tools label{flex:1 1 100px}
 #pop .guitar-editor .tools select{min-width:0}
 @media(max-width:680px){.tab-sheet pre{font-size:13px;letter-spacing:0;padding:10px}.tab-sheet .tools button{min-height:42px}#guitar .tools input{flex-basis:100%}}
+
+#question-list{align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+#question-list .card{display:block;padding:18px}
+#question-list .card>h3{margin:10px 0}
+#question-list .card>.keep{margin:7px 0}
+#question-list .lesson-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#question-list .lesson-actions button{font-size:13px;margin:0;padding:9px}
+#question-list .question-lesson{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+#question-list .lesson-type{display:flex;gap:7px;align-items:center;font:600 13px/1.4 var(--sans);color:var(--link);margin-bottom:9px}
+#question-list .lesson-type .symbol{width:18px;height:18px;flex:none}
+#question-list .lesson-preview{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;background:#202627;border:none;border-radius:9px;padding:0}
+.lesson-preview img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.lesson-preview span{position:absolute;left:10px;bottom:10px;padding:6px 11px;border-radius:18px;background:#16191deb;color:white;font:600 13px var(--sans)}
+.lesson-preview:hover span{background:#355a4a}
+#question-list .question-lesson strong{display:block;margin:8px 0;font:600 16px/1.4 var(--sans)}
+#question-list .lesson-actions a{font-size:14px}
+#question-list .extra-lesson{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
+#question-list .extra-lesson summary{font-size:14px;color:var(--link);cursor:pointer}
+@media(max-width:680px){#question-list .lesson-actions button{min-height:42px}}

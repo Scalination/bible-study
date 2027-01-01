@@ -283,7 +283,7 @@ window.ThresholdLibrary={
       "How can I evaluate biblical prophecy?",
       "Daniel 7",
       "Distinguish genre, historical setting, audience, symbolism and later application before claiming a modern fulfillment.",
-      "Joel 2 and the Day of the Lord"
+      "Reading Old Testament prophecy"
     ],
     [
       "Christian life",
@@ -1676,4 +1676,238 @@ window.ThresholdLibrary={
       "Watch investigation"
     ]
   }
+};
+window.ThresholdLibrary.questionMedia = {
+  "Is Jesus fully God?": [
+    [
+      "Video",
+      "Got Questions",
+      "Is Jesus God?",
+      "https://www.youtube.com/watch?v=_HvUEwtB_rs"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "In the Beginning Was the Word",
+      "https://www.desiringgod.org/messages/in-the-beginning-was-the-word"
+    ]
+  ],
+  "Is the Holy Spirit a person or merely a force?": [
+    [
+      "Video",
+      "Mike Winger",
+      "The personhood and deity of the Holy Spirit",
+      "https://www.youtube.com/watch?v=28HVFJttJiQ"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "The Holy Spirit: He Is God!",
+      "https://www.desiringgod.org/messages/the-holy-spirit-he-is-god"
+    ]
+  ],
+  "What does salvation by grace through faith mean?": [
+    [
+      "Video",
+      "Ottawa Gospel Hall",
+      "Grace, faith and good works in Ephesians 2",
+      "https://www.youtube.com/watch?v=l1w4JkyfQKM"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "But God…",
+      "https://www.desiringgod.org/messages/but-god"
+    ]
+  ],
+  "Can a Christian lose salvation?": [
+    [
+      "Video",
+      "Got Questions",
+      "Can a Christian lose salvation?",
+      "https://www.youtube.com/watch?v=d83pH_nSsqE"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "When Is Saving Repentance Impossible?",
+      "https://www.desiringgod.org/messages/when-is-saving-repentance-impossible"
+    ]
+  ],
+  "Why did Jesus die?": [
+    [
+      "Video",
+      "Mike Winger",
+      "Jesus in Isaiah 53",
+      "https://www.youtube.com/watch?v=Ng0HMOs7ky0"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "Christ Died for Our Sins That We Might Die to Sin",
+      "https://www.desiringgod.org/messages/christ-died-for-our-sins-that-we-might-die-to-sin"
+    ]
+  ],
+  "Has Joel 2 already been fulfilled?": [
+    [
+      "Video",
+      "BibleProject",
+      "Joel’s locusts and the day of the Lord",
+      "https://www.youtube.com/watch?v=zQLazbgz90c"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "The Locust Horde and the Day of the Lord",
+      "https://www.desiringgod.org/messages/the-locust-horde-and-the-day-of-the-lord"
+    ],
+    [
+      "Video",
+      "Steve Gregg",
+      "What Peter says about Joel at Pentecost · Acts 2",
+      "https://www.youtube.com/watch?v=KkCHXEa7F5E"
+    ]
+  ],
+  "Is the millennium literal or symbolic?": [
+    [
+      "Video",
+      "Southern Seminary",
+      "Three readings of the millennium in Revelation 20",
+      "https://www.youtube.com/watch?v=rEUtpIvjexU"
+    ],
+    [
+      "Sermon",
+      "S. Lewis Johnson",
+      "The Millennial Kingdom of Christ",
+      "https://sljinstitute.net/revelation/the-millennial-kingdom-of-christ/"
+    ],
+    [
+      "Panel",
+      "Desiring God",
+      "Three views in conversation · An Evening of Eschatology",
+      "https://www.desiringgod.org/interviews/an-evening-of-eschatology"
+    ]
+  ],
+  "How can I evaluate biblical prophecy?": [
+    [
+      "Video",
+      "Mike Winger",
+      "Evaluating prophecy in Daniel 7–8",
+      "https://www.youtube.com/watch?v=VfQCgNLV6Rw"
+    ],
+    [
+      "Sermon",
+      "Alistair Begg",
+      "Getting the Picture · Daniel 7",
+      "https://www.truthforlife.org/resources/sermon/getting-picture/"
+    ]
+  ],
+  "How should Christians understand the Old Testament law?": [
+    [
+      "Video",
+      "Mike Winger",
+      "Understanding the Old Testament law · Part 1",
+      "https://www.youtube.com/watch?v=qoGKJEENngc"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "Why the Law Was Given",
+      "https://www.desiringgod.org/messages/why-the-law-was-given"
+    ]
+  ],
+  "Can women serve as pastors or elders?": [
+    [
+      "Video",
+      "Mike Winger",
+      "Women in ministry · 1 Timothy 2 in depth",
+      "https://www.youtube.com/watch?v=GvLqRpGCayA"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "Women in Ministry · with Portuguese interpretation",
+      "https://www.desiringgod.org/messages/women-in-ministry-with-portuguese-interpretation"
+    ],
+    [
+      "Video",
+      "Craig Keener",
+      "Women teaching in the early church · another reading",
+      "https://www.youtube.com/watch?v=xyZr-K3STsU"
+    ]
+  ],
+  "Do spiritual gifts continue today?": [
+    [
+      "Video",
+      "Sam Storms",
+      "The case for continuing spiritual gifts",
+      "https://www.youtube.com/watch?v=MxE1eTjbxQY"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "When Will Prophecy Cease?",
+      "https://www.desiringgod.org/messages/when-will-prophecy-cease"
+    ],
+    [
+      "Video",
+      "Geeky Christian",
+      "The case for cessationism",
+      "https://www.youtube.com/watch?v=usGbWMOlETM"
+    ]
+  ],
+  "What does biblical marriage require of spouses?": [
+    [
+      "Video",
+      "Robert Furrow",
+      "Love and respect in Ephesians 5",
+      "https://www.youtube.com/watch?v=4Aotvgt4vd0"
+    ],
+    [
+      "Sermon",
+      "Alistair Begg",
+      "A Word to Wives",
+      "https://www.truthforlife.org/resources/sermon/word-wives/video/"
+    ],
+    [
+      "Sermon",
+      "Alistair Begg",
+      "A Word to Husbands · Part 1",
+      "https://www.truthforlife.org/resources/sermon/word-husbands-part-one/video/"
+    ]
+  ],
+  "Why does God allow suffering?": [
+    [
+      "Video",
+      "William Lane Craig",
+      "Can a good God and suffering coexist?",
+      "https://www.youtube.com/watch?v=zvbH00IGZzI"
+    ],
+    [
+      "Sermon",
+      "John Piper",
+      "Subjected to Futility in Hope · Part 1",
+      "https://www.desiringgod.org/messages/subjected-to-futility-in-hope-part-1"
+    ]
+  ],
+  "How should Genesis 1 be interpreted?": [
+    [
+      "Video",
+      "John Lennox",
+      "What does “day” mean in Genesis?",
+      "https://www.youtube.com/watch?v=9tZx6khzTRM"
+    ],
+    [
+      "Sermon",
+      "Tim Keller",
+      "The Song of Creation",
+      "https://gospelinlife.com/sermon/the-song-of-creation/"
+    ],
+    [
+      "Video",
+      "BibleProject",
+      "What is Genesis 1 about?",
+      "https://www.youtube.com/watch?v=afVN-7vY0KA"
+    ]
+  ]
 };
