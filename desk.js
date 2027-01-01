@@ -68,7 +68,7 @@ function shelf(){
 }
 const colors=['Gold','Mint','Rose','Blue','Clear'];
 
-let deck='',owner;
+let deck='',owner,dueTimer;
 const cards=()=>data.memory??=[];
 const due=c=>c.next<=Date.now();
 const collections=()=>[...new Set(cards().map(c=>c.deck))];
@@ -101,6 +101,9 @@ function memoryHome(){
  const root=$('memory'),all=cards(),names=collections();
  if(!names.includes(deck))deck='';
  const group=all.filter(c=>!deck||c.deck===deck).sort((a,b)=>a.next-b.next),ready=group.filter(due);
+ clearTimeout(dueTimer);
+ const upcoming=group.find(c=>!due(c));
+ if(upcoming)dueTimer=setTimeout(()=>{if(!root.hidden)memoryHome()},Math.min(86400000,Math.max(100,upcoming.next-Date.now()+100)));
  const pick=select(['All collections',...names],names.indexOf(deck)+1,i=>{deck=names[i-1]||'';memoryHome()});pick.ariaLabel='Filter collections';
  root.replaceChildren(E('p','SCRIPTURE MEMORY','eyebrow'),E('h2',all.length?ready.length+' due for review':'Keep a passage close'));
  let tools=bar(B('＋ Add passage',()=>addMemory(),'primary'));
@@ -114,7 +117,7 @@ function memoryHome(){
  }
  for(const c of group){
   let row=E('article',null,'memory-line'),meta=E('div');
-  meta.append(E('h3',c.ref+' · '+c.version),E('small',c.deck+' · '+(due(c)?c.count?'Due now':'New':'Review '+new Date(c.next).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}))+' · '+c.count+' reviews'));
+  meta.append(E('h3',c.ref+' · '+c.version),E('small',c.deck+' · '+(due(c)?c.count?'Due now':'New':'Review '+new Date(c.next).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}))+' · '+c.count+(c.count===1?' review':' reviews')));
   row.append(meta,bar(B('Practice',()=>practice([c],0,0)),B('Manage',()=>{
    let name=field('Collection',c.deck);name.maxLength=60;
    box(c.ref,name,bar(B('Move',()=>{if(name.value.trim()){deck=c.deck=name.value.trim();pop.close();save();memoryHome()}}),B('Remove',()=>box('Remove '+c.ref+' and its progress?',act('Remove passage',()=>{data.memory=cards().filter(x=>x!==c);save();memoryHome()}),act('Cancel',()=>{})))))
@@ -122,8 +125,10 @@ function memoryHome(){
  }
 }
 window.refreshMemory=memoryHome;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('memory').hidden&&!$('memory').querySelector('.recall'))memoryHome()});
 const words=s=>s.toLowerCase().normalize('NFC').match(/[\p{L}\p{M}\p{N}]+/gu)||[];
 function practice(list,index,step){
+ clearTimeout(dueTimer);
  const c=list[index],root=$('memory'),sheet=E('article',null,'memory-sheet'),expected=words(c.text),line=E('p',null,'recall'),feedback=E('div');
  feedback.role='status';
  const modes=['Read','Hide words','First letters','Full recall'];
