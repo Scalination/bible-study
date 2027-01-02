@@ -548,7 +548,7 @@ function dashboard(){
   navigate('memory');if(ready.length)practice(ready,0,2)
  },'primary');
  hero.append(lead,start);
- root.append(hero,grid,bar(B('Guitar tabs · '+(data.guitar?.saved.length||0)+' saved',()=>navigate('guitar')),B('Explore lessons',()=>navigate('teaching')),B('Find study resources',()=>navigate('sources'))));
+ root.append(hero,grid,bar(B('Guitar · '+(data.guitar?.saved.length||0)+' saved',()=>navigate('guitar')),B('Explore lessons',()=>navigate('teaching')),B('Find study resources',()=>navigate('sources'))));
  function panel(icon,label,action,fn){
   const section=E('article',null,'dash-panel'),h=E('h2',label);h.prepend(glyph(icon));section.append(h);
   if(action)section.append(B(action,fn,'dash-action'));
@@ -609,6 +609,43 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)dashboard(
 // Read public issues. Prepare new submissions locally without outbound navigation.
 const guitarRepo='Scalination/bible-study';
 const levels=['Beginner','Intermediate','Advanced'],tunings=['Standard','Drop D','DADGAD','Open G','Half step down'];
+// Catalog metadata only. Keep IDs stable for profile saves and community votes.
+const providers={
+ ug:['Ultimate Guitar','https://tabs.ultimate-guitar.com/tab/'],
+ st:['Songsterr','https://www.songsterr.com/a/wsa/'],
+ wt:['Worship Together','https://www.worshiptogether.com/songs/']
+};
+const songLinks=[];
+function song(key,title,artist,tab,sheet){
+ for(const [format,ref] of [['Tab',tab],['Chord sheet',sheet]]){
+  if(!ref)continue;
+  const [code,path]=ref.split(':');
+  const [source,base]=providers[code];
+  songLinks.push({id:'song-'+key+(format==='Tab'?'-tab':'-sheet'),title,artist,format,source,url:base+path});
+ }
+}
+song('oceans','Oceans (Where Feet May Fail)','Hillsong UNITED','ug:hillsong-united/oceans-where-feet-may-fail-tabs-2435171','ug:hillsong-united/oceans-where-feet-may-fail-chords-1642187');
+song('goodness','Goodness of God','Bethel Music','st:bethel-music-goodness-of-god-tab-s671867','wt:goodness-of-god-bethel/');
+song('christ','In Christ Alone','Keith Getty','st:keith-kristyn-getty-in-christ-alone-tab-s8082217','ug:keith-getty/in-christ-alone-chords-1161935');
+song('hosanna','Hosanna','Hillsong UNITED','ug:hillsong-united/hosanna-tabs-2365437','ug:hillsong-united/hosanna-chords-2059665');
+song('great','How Great Is Our God','Chris Tomlin','st:chris-tomlin-how-great-is-our-god-original-version-tab-s4727908','wt:how-great-is-our-god/');
+song('here','Here I Am to Worship','Hillsong Worship','st:hillsong-worship-here-i-am-to-worship-tab-s714447');
+song('here-hughes','Here I Am to Worship','Tim Hughes',null,'wt:here-i-am-to-worship/');
+song('grace','Amazing Grace · Fingerstyle','Traditional','st:traditional-amazing-grace-fingerstyle-tab-s92045');
+song('chains','Amazing Grace (My Chains Are Gone)','Chris Tomlin',null,'wt:amazing-grace-my-chains-are-gone/');
+song('reasons','10,000 Reasons','Matt Redman','st:matt-redman-10000-reasons-guitar-tab-tab-s686770');
+song('name','What a Beautiful Name','Hillsong Worship',null,'ug:hillsong-worship/what-a-beautiful-name-chords-1860751');
+song('imagine','I Can Only Imagine','MercyMe','st:mercyme-i-can-only-imagine-tab-s219237');
+song('need','Lord, I Need You','Matt Maher',null,'wt:lord-i-need-you-matt-maher/');
+song('move','Dare You to Move','Switchfoot','st:switchfoot-dare-you-to-move-tab-s19458','st:switchfoot-dare-you-to-move-chords-s19458');
+song('praise','Praise','Elevation Worship',null,'ug:elevation-worship/praise-chords-4780226');
+song('our','Our God · Fingerstyle','Chris Tomlin','st:chris-tomlin-our-god-fingerstyle-tab-s1402834');
+song('altar','O Come to the Altar','Elevation Worship',null,'ug:elevation-worship/o-come-to-the-altar-chords-1757938');
+song('ever','Ever More','Hillsong Worship','st:hillsong-worship-ever-more-tab-s410140');
+song('well','It Is Well','Bethel Music',null,'ug:bethel-music/it-is-well-chords-1478340');
+song('surrender','I Surrender · Key of B','Hillsong Worship','st:hillsong-worship-i-surrender-key-of-b-tab-s4909375');
+song('save','Mighty to Save','Hillsong',null,'st:hillsong-mighty-to-save-chords-s71260');
+let guitarFormat=0;
 const originalTabs=[
  {id:'still-water',title:'Still Water · picking exercise',level:'Beginner',tuning:'Standard',capo:0,tab:`e|--------0-------|--------3-------|
 B|----1-------1---|----0-------0---|
@@ -635,8 +672,8 @@ function parseGuitarIssues(records){
  for(const issue of records){
   if(issue.state!=='open'||issue.pull_request||!issue.user?.id||issue.user.type!=='User'||issue.labels?.some(l=>['spam','invalid','duplicate'].includes(l.name)))continue;
   const body=(issue.body||'').replace(/\r/g,'').trim();
-  const rating=body.match(/^Threshold rating v1 · (still-water|daybreak|post-[1-9]\d*) · ([1-5])$/);
-  if(rating&&issue.title.startsWith('[Tab rating]')){
+  const rating=body.match(/^Threshold rating v1 · (still-water|daybreak|song-[a-z-]+|post-[1-9]\d*) · ([1-5])$/);
+  if(rating&&(!rating[1].startsWith("song-")||songLinks.some(x=>x.id===rating[1]))&&issue.title.startsWith('[Tab rating]')){
    const [,key,n]=rating;
    if(!ratings.has(key))ratings.set(key,new Map());
    const byUser=ratings.get(key),old=byUser.get(issue.user.id);
@@ -708,13 +745,19 @@ function tabStats(x){
 }
 function guitarCard(x,draft){
  const store=privateTabs(),item=E('article',null,'tab-sheet'),stats=tabStats(x),saved=store.saved.includes(x.id);
- item.append(E('small',x.level+' · '+x.tuning+' · Capo '+x.capo,'eyebrow'),E('h2',x.title),E('small',draft?'Private draft':x.author?'Community · @'+x.author+' · Unverified':'Original practice study'));
+ if(x.url){
+  const link=E('a','Open '+x.format.toLowerCase()+' on '+x.source+' ↗');
+  link.href=x.url;link.target='_blank';link.rel='noopener noreferrer';
+  item.append(E('small',x.format+' · '+x.source,'eyebrow'),E('h2',x.title),E('p',x.artist),link);
+ }else{
+ item.append(E('small','Tab · '+x.level+' · '+x.tuning+' · Capo '+x.capo,'eyebrow'),E('h2',x.title),E('small',draft?'Private draft':x.author?'Community · @'+x.author+' · Unverified':'Original practice study'));
  const pre=E('pre',x.tab);pre.tabIndex=0;pre.ariaLabel='Guitar tablature';item.append(pre);
+ }
  const tools=bar();
  if(draft){
   tools.append(B('Edit',()=>editTab(x)),B('Prepare submission',()=>shareDraft(x),'primary'),B('Remove',()=>box('Remove private draft?',E('p',x.title),act('Remove draft',()=>{store.drafts.splice(store.drafts.indexOf(x),1);save();guitar()}),act('Cancel',()=>{}))))
  }else{
-  const rate=E('div',null,'tab-stars'),display=E('small'),share=B('Prepare rating',()=>shareGuitar('[Tab rating] '+x.title,'Threshold rating v1 · '+x.id+' · '+store.stars[x.id],false));
+  const rate=E('div',null,'tab-stars'),display=E('small'),share=B('Prepare rating',()=>shareGuitar('[Tab rating] '+x.title+(x.url?' · '+x.format+' · '+x.source:''),'Threshold rating v1 · '+x.id+' · '+store.stars[x.id],false));
   function stars(){
    const n=store.stars[x.id]||0;rate.replaceChildren();share.hidden=!n;
    for(let i=1;i<=5;i++){
@@ -723,38 +766,49 @@ function guitarCard(x,draft){
    }
    display.textContent='My rating · '+(n?n+'/5':'Choose stars')+'   ·   Community · '+(stats.count?stats.mean.toFixed(1)+'/5 ('+stats.count+')':fetched?'Unrated':'Not loaded')
   }
-  stars();item.append(display,rate);tools.append(share,B(saved?'✓ Saved':'☆ Save tab',()=>{if(saved)store.saved=store.saved.filter(id=>id!==x.id);else store.saved.push(x.id);save();guitar()}));
+  stars();item.append(display,rate);tools.append(share,B(saved?'✓ Saved':'☆ Save '+(x.format||'Tab').toLowerCase(),()=>{if(saved)store.saved=store.saved.filter(id=>id!==x.id);else store.saved.push(x.id);save();guitar()}));
 
  }
  item.append(tools);return item
 }
 function guitar(){
  const root=$('guitar');if(root.hidden){root.replaceChildren();return}
- if(guitarOwner!==data){guitarOwner=data;tabView='Library';tabQuery=tabLevel='';tabSort=false}
+ if(guitarOwner!==data){guitarOwner=data;tabView='Library';tabQuery=tabLevel='';tabSort=false;guitarFormat=0}
  const store=privateTabs(),top=E('div',null,'dash-intro'),nav=bar(),list=E('div',null,'tab-list');
- top.append(E('h1','Guitar tabs'),B('＋ Write a tab',()=>editTab(),'primary'));
+ top.append(E('h1','Guitar tabs & chord sheets'),B('＋ Write a tab',()=>editTab(),'primary'));
  for(let name of ['Library','Saved','Drafts'])nav.append(B(name,()=>{tabView=name;tabQuery=tabLevel='';guitar()},name===tabView?'primary':'secondary'));
- const search=field('Search tabs or contributors',tabQuery),difficulty=select(['All levels',...levels],levels.indexOf(tabLevel)+1,i=>{tabLevel=levels[i-1]||'';render()});
+ const search=field('Search songs, artists or sources',tabQuery),difficulty=select(['All levels','Beginner','Intermediate','Advanced','Unlisted level'],tabLevel==='Unlisted'?4:levels.indexOf(tabLevel)+1,i=>{tabLevel=i===4?'Unlisted':levels[i-1]||'';render()});
  difficulty.ariaLabel='Difficulty';search.oninput=()=>{tabQuery=search.value;render()};
  const refresh=B(fetched?'Refresh community':'Load community',refreshGuitar);refresh.disabled=fetching;
- const sort=select(['Newest first','Highest rated'],+tabSort,i=>{tabSort=!!i;render()});sort.ariaLabel='Sort tabs';
- root.replaceChildren(E('p','WORSHIP & PRACTICE','eyebrow'),top,E('p','Save tabs and ratings privately. Prepare a copy to share with your study leader.'),nav);
- if(!session)root.append(E('small','Guest drafts and stars are temporary. Create a profile before leaving.'));
+ const sort=select(['Library order','Highest community rating'],+tabSort,i=>{tabSort=!!i;render()});sort.ariaLabel='Sort tabs';
+ root.replaceChildren(E('p','WORSHIP & PRACTICE','eyebrow'),top,E('p','Tabs show which strings and frets to play. Chord sheets show chord changes for singing and strumming. Linked songs open on the source site.'),nav);
+ if(!session)root.append(E('small','Guest saves, drafts and stars are temporary. Create a profile before leaving.'));
  if(tabView!=='Drafts')root.append(bar(refresh,E('small',tabStatus||'Community submissions are public and unreviewed.')));
- root.append(bar(search,difficulty,...(tabView==='Drafts'?[]:[sort])),list);
+ const formats=bar();
+ function chooseFormat(index){
+  guitarFormat=index;tabLevel='';difficulty.selectedIndex=0;render()
+ }
+ root.append(formats,bar(search,difficulty,...(tabView==='Drafts'?[]:[sort])),list);
  function render(){
   const draft=tabView==='Drafts';
-  let rows=(draft?store.drafts:[...community,...originalTabs]).filter(x=>(tabView!=='Saved'||store.saved.includes(x.id))&&(!tabLevel||x.level===tabLevel)&&(x.title+' '+(x.author||'')).toLowerCase().includes(tabQuery.trim().toLowerCase()));
+  const kind=draft?0:guitarFormat;
+  if(!draft)formats.replaceChildren(...['All formats','Tabs','Chord sheets'].map((name,i)=>{
+   const b=B(name,()=>chooseFormat(i),kind===i?'primary':'secondary');
+   b.setAttribute('aria-pressed',String(i===kind));return b
+  }));
+  difficulty.hidden=kind===2;
+  let rows=(draft?store.drafts:[...community,...originalTabs,...songLinks]).filter(x=>!kind||(x.format||'Tab')===(kind===1?'Tab':'Chord sheet')).filter(x=>(tabView!=='Saved'||store.saved.includes(x.id))&&(!tabLevel||(x.level||'Unlisted')===tabLevel)&&[x.title,x.artist,x.source,x.author].join(' ').toLowerCase().includes(tabQuery.trim().toLowerCase()));
   if(!draft&&tabSort)rows.sort((a,b)=>tabStats(b).mean-tabStats(a).mean);
   list.replaceChildren();
-  if(!rows.length)list.append(E('p',tabQuery||tabLevel?'No matches. Try clearing the filters.':draft?'No drafts yet. Choose “Write a tab” to start.':'Save a tab from the library or load community tabs.'));
+  if(!rows.length)list.append(E('p',tabQuery||tabLevel?'No matches. Try clearing the filters.':draft?'No drafts yet. Choose “Write a tab” to start.':'No saved matches. Try All formats or save an arrangement from the library.'));
   let shown=0;
-  function more(){for(const x of rows.slice(shown,shown+8))list.append(guitarCard(x,draft));shown+=8;if(shown<rows.length)list.append(B('More tabs',e=>{e.currentTarget.remove();more()}))}
+  function more(){for(const x of rows.slice(shown,shown+8))list.append(guitarCard(x,draft));shown+=8;if(shown<rows.length)list.append(B('Show more',e=>{e.currentTarget.remove();more()}))}
   more()
  }
  render()
 }
 window.showGuitar=guitar;
+if(!$('guitar').hidden)guitar();
 
 window.rememberReading=rememberReading;
 if($('verse-list').querySelector('.verserow')&&!$('scripture-credit').textContent.includes('fallback'))loadedRef={ref:refText(current),version:$('translation').value};
